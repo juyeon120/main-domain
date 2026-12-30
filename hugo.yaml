@@ -28,7 +28,7 @@ outputs:
   term: [HTML]
 
 params:
-  brand: kimseongmo.com
+  brand: 김성모닷컴
   tagline: 공부한 것을 기록합니다.
   description: juyeon120의 기술 블로그
   author: juyeon120

@@ -1,7 +1,5 @@
 {{- /* 글쓰기 화면(/admin/)도 같은 스타일을 써서 미리보기가 실제 글과 똑같이 보인다 */ -}}
-{{- $theme := resources.Get "js/theme.js" | minify | fingerprint }}
 {{- $css := slice (resources.Get "css/tokens.css") (resources.Get "css/article.css") (resources.Get "css/site.css") (resources.Get "css/syntax.css") | resources.Concat "css/site.bundle.css" | minify | fingerprint }}
 {{- $js := resources.Get "js/site.js" | minify | fingerprint }}
-<script src="{{ $theme.RelPermalink }}" integrity="{{ $theme.Data.Integrity }}"></script>
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>

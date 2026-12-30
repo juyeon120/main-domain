@@ -8,7 +8,8 @@ import { createEditor } from "./editor.js";
 
 const app = document.getElementById("app");
 const REPO = app.dataset.repo;
-const SITE = "kimseongmo.com";
+const BRAND = app.dataset.brand;
+const SITE = "kimseongmo.com"; // 글 주소를 보여 줄 때 쓴다
 setRepo(REPO);
 
 // ── 작은 도구 ──
@@ -29,7 +30,7 @@ const ICONS = {
   ol: '<path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M4 14.5c2.5-1.500 3 .5 0 4h3"/>', code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>', link: '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.300 1.300M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.300-1.300"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.700"/><path d="m4 18 5-4 3 2 4-4 5 5"/>', table: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M10 5v14"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', open: '<path d="M14 4h6v6M20 4 11 13M18 14v6H4V6h6"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
 };
 const icon = (n) => { const s = h("span", { class: "i" }); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; return s; };
 const clock = (d = new Date()) => d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -55,12 +56,12 @@ const failed = (e) => { if (e.status === 401) { setToken(null); leave?.(); leave
 
 // ── 로그인 ──
 function login(message) {
-  document.title = `로그인 - ${SITE}`;
+  document.title = `로그인 - ${BRAND}`;
   const err = h("p", { class: "err", role: "alert" }, message ?? "");
   const input = h("input", { type: "password", name: "token", autocomplete: "current-password", placeholder: "github_pat_…", required: true, "aria-label": "GitHub 토큰", spellcheck: "false" });
   const go = h("button", { class: "btn main" }, "로그인");
   app.replaceChildren(h("main", { class: "login" },
-    h("a", { class: "brand", href: "/" }, SITE), h("h1", {}, "글쓰기"),
+    h("a", { class: "brand", href: "/" }, BRAND), h("h1", {}, "글쓰기"),
     h("form", { onsubmit: async (e) => {
       e.preventDefault(); err.textContent = ""; go.disabled = true; go.textContent = "확인하는 중…";
       try { const t = input.value.trim(); await checkToken(t); setToken(t); route(); }
@@ -77,12 +78,11 @@ function login(message) {
 
 // ── 글 목록 ──
 async function list() {
-  document.title = `내 글 - ${SITE}`;
+  document.title = `내 글 - ${BRAND}`;
   const body = h("div", { class: "posts", "aria-busy": "true" }, h("p", { class: "note" }, "불러오는 중…"));
   const q = h("input", { type: "search", placeholder: "제목이나 분류로 찾기", "aria-label": "내 글에서 찾기", oninput: () => draw() });
   app.replaceChildren(
-    h("header", { class: "top" }, h("a", { class: "brand", href: "/" }, SITE), h("div", { class: "top-end" },
-      h("button", { type: "button", class: "ghost", "data-theme-toggle": true, "aria-label": "밝은 화면/어두운 화면 바꾸기", title: "밝은 화면/어두운 화면 바꾸기" }, icon("moon")),
+    h("header", { class: "top" }, h("a", { class: "brand", href: "/" }, BRAND), h("div", { class: "top-end" },
       h("button", { type: "button", class: "ghost", onclick: async () => { if (await ask("로그아웃할까요?", "이 브라우저에서 토큰을 지웁니다. 쓰던 글은 지워지지 않습니다.", "로그아웃")) { setToken(null); route(); } } }, "로그아웃"))),
     h("main", { class: "list" }, h("div", { class: "list-head" }, h("h1", {}, "내 글"), h("a", { class: "btn main", href: "#/new" }, icon("plus"), "새 글")), q, body));
   let posts = [], drafts = [], problem = "";

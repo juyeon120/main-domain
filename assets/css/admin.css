@@ -10,7 +10,6 @@ body { background: var(--paper); }
 .btn:hover { background: var(--fill); }
 .btn.main { border-color: transparent; background: var(--brand-deep); color: #fff; }
 .btn.main:hover { filter: brightness(1.08); }
-[data-theme="dark"] .btn.main { color: #08201d; }
 .btn.danger { border-color: transparent; background: #c0392b; color: #fff; }
 .btn:disabled { opacity: .6; cursor: default; }
 .ghost { display: inline-flex; align-items: center; gap: 6px; min-width: 38px; min-height: 38px; justify-content: center; padding: 0 9px; border: 0; border-radius: 8px; background: none; color: var(--dim); text-decoration: none; cursor: pointer; white-space: nowrap; }

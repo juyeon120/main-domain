@@ -42,7 +42,7 @@ flowchart LR
 | `static/images/` | 글에 넣은 그림 |
 | `layouts/` | 페이지 틀. 제목 번호와 목차는 `_partials/headings.html` 이 만든다 |
 | `assets/css/` | `tokens.css` 색, `article.css` 글 본문(미리보기와 공용), `site.css` 블로그 틀, `admin.css` 글쓰기 화면 |
-| `assets/js/` | 검색, 문단 접기, 각주 미리 보기, 어두운 화면 |
+| `assets/js/` | 검색, 문단 접기, 각주 미리 보기 |
 | `assets/admin/` | 글쓰기 화면. `app.js` 가 시작점이고 `vendor.js` 는 묶어 둔 외부 라이브러리다 |
 | `tools/editor-vendor/` | `vendor.js` 를 다시 만드는 곳 (`npm install && npm run build`) |
 | `hugo.yaml` | 사이트 설정 |

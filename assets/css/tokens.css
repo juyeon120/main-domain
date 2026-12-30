@@ -1,4 +1,4 @@
-/* 색과 글꼴. 어두운 화면은 [data-theme=dark] (assets/js/theme.js 가 붙인다) */
+/* 색과 글꼴 */
 :root {
   --brand: #00a495;
   --brand-deep: #008275;
@@ -18,24 +18,6 @@
   --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", sans-serif;
   --mono: ui-monospace, "Cascadia Code", Consolas, "SF Mono", Menlo, "D2Coding", monospace;
   color-scheme: light;
-}
-[data-theme="dark"] {
-  --brand: #17b8a8;
-  --brand-deep: #2cc9b9;
-  --bar: #13211f;
-  --bg: #131415;
-  --paper: #1c1d1f;
-  --ink: #dfe1e3;
-  --dim: #9a9fa5;
-  --line: #44474b;
-  --soft: #2e3033;
-  --fill: #27292c;
-  --link: #ec9f19;
-  --ext: #7fbf6a;
-  --quote: #26282b;
-  --quote-edge: #4f8f4c;
-  --warn: #ff8a7a;
-  color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
