@@ -2,7 +2,7 @@
 # 저장하면 main에 커밋되고, GitHub Actions가 사이트를 다시 배포한다.
 backend:
   name: github
-  repo: juyeon120/juyeon120.github.io
+  repo: juyeon120/studying
   branch: main
   auth_methods: [token]
 
