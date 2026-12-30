@@ -10,6 +10,7 @@ Hugo + PaperMod 로 만들었고, `main`에 push하면 GitHub Actions가 빌드�
 
 ```mermaid
 flowchart LR
+  CMS["/admin/<br/>글쓰기 화면"] -->|저장하면 커밋| MD
   MD["content/posts/*.md<br/>글"] --> H
   CFG["hugo.yaml<br/>설정·메뉴"] --> H
   TH["themes/PaperMod<br/>테마 (서브모듈)"] --> H
@@ -30,6 +31,7 @@ flowchart LR
 | 사이트 생성 | Hugo extended 0.172.1 |
 | 테마 | PaperMod (Git 서브모듈) |
 | 글 | 마크다운 |
+| 글쓰기 화면 | Sveltia CMS |
 | 검색 | Fuse.js (테마에 포함) |
 | 배포 | GitHub Actions → GitHub Pages |
 
@@ -40,18 +42,29 @@ flowchart LR
 | `content/posts/` | 글. 파일 이름이 주소가 된다 |
 | `content/archives.md`, `content/search.md` | 아카이브, 검색 페이지 |
 | `archetypes/default.md` | 새 글의 기본 틀 |
+| `static/admin/` | 글쓰기 화면과 설정 |
+| `static/images/` | 글에 넣은 그림 |
 | `hugo.yaml` | 사이트 설정, 메뉴, 글 주소 규칙, 검색 옵션 |
 | `themes/PaperMod` | 테마 |
 
 ## 글 쓰기
+
+https://kimseongmo.com/admin/ 에서 쓴다. 저장하면 `main`에 커밋되고 자동으로 배포된다.
+
+- 화면은 [Sveltia CMS](https://sveltiacms.app)이고, 설정은 `static/admin/config.yml`에 있다.
+- 로그인은 GitHub fine-grained 토큰으로 한다. 이 레포만 고르고 권한은 Contents: Read and write 하나면 된다.
+- 그림은 `static/images/`에 저장된다.
+- "초안"을 켜고 저장하면 사이트에 나오지 않는다. 레포가 공개라 GitHub에서는 보인다.
+- 한 번 발행한 글의 파일 이름은 바꾸지 않는다 (주소가 바뀐다).
+
+### 명령어로 쓸 때
 
 ```powershell
 hugo new content posts/파일-이름.md   # 파일 이름이 주소가 된다: /posts/파일-이름/
 hugo server -D                        # http://localhost:1313 미리보기 (-D: 초안 포함)
 ```
 
-- 새 글은 `draft: true`로 생긴다. 발행할 때 `false`로 바꾸고 push한다.
-- 한 번 발행한 글의 파일 이름은 바꾸지 않는다 (주소가 바뀐다).
+새 글은 `draft: true`로 생긴다. 발행할 때 `false`로 바꾸고 push한다.
 
 ## 클론할 때
 

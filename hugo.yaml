@@ -1,6 +1,7 @@
 baseURL: https://juyeon120.github.io/
 locale: ko-kr
 defaultContentLanguage: ko
+timeZone: Asia/Seoul # 날짜에 시간대가 없으면 한국 시간으로 본다
 title: juyeon120
 theme: PaperMod
 
@@ -75,6 +76,9 @@ menu:
       weight: 40
 
 markup:
+  goldmark:
+    renderer:
+      unsafe: true # 글쓰기 화면이 캡션 있는 그림을 HTML(<figure>)로 저장한다. false면 그림이 사라진다
   highlight:
     noClasses: false
     codeFences: true

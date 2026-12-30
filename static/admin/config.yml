@@ -1,0 +1,56 @@
+# https://kimseongmo.com/admin/ 글쓰기 화면 설정 (Sveltia CMS)
+# 저장하면 main에 커밋되고, GitHub Actions가 사이트를 다시 배포한다.
+backend:
+  name: github
+  repo: juyeon120/juyeon120.github.io
+  branch: main
+  auth_methods: [token]
+
+locale: ko
+site_url: https://kimseongmo.com
+app_title: 글쓰기
+
+# 그림: static/images/ 에 저장되고 글에는 /images/... 로 들어간다.
+media_folder: static/images
+public_folder: /images
+media_libraries:
+  all:
+    # 붙여넣은 그림은 이름이 전부 image.png 라서 겹치지 않는 이름을 새로 붙인다.
+    filename_template: '{{year}}{{month}}{{day}}-{{uuid_short}}'
+    # 사진은 최대 2048px WebP로 줄인다. 이때 촬영 위치 같은 EXIF 정보도 지워진다. (움직이는 GIF는 그대로 둔다)
+    transformations:
+      jpeg: { format: webp, quality: 85, width: 2048, height: 2048 }
+      png: { format: webp, quality: 90, width: 2048, height: 2048 }
+      heic: { format: webp, quality: 85, width: 2048, height: 2048 }
+
+slug:
+  timezone: local
+
+collections:
+  - name: posts
+    label: 글
+    label_singular: 글
+    folder: content/posts
+    create: true
+    summary: '{{title}}'
+    # 파일 이름이 글 주소가 된다: /posts/파일이름/
+    slug:
+      template: '{{title}}'
+      editable: [create]
+      hint: '글 주소가 됩니다. 연필을 눌러 영어 소문자와 - 로 짧게 고치고 ✓ 를 누르세요. 발행한 뒤에는 바꾸지 않습니다.'
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - name: date
+        label: 날짜
+        widget: datetime
+        default: '{{now}}'
+        input_timezone: Asia/Seoul
+      - name: draft
+        label: 초안
+        widget: boolean
+        default: false
+        required: false
+        hint: '켜고 저장하면 사이트에 안 보입니다. (GitHub 레포는 공개라 거기서는 보입니다)'
+      - { name: tags, label: 태그, widget: list, required: false, hint: '한 칸에 하나씩 적습니다.' }
+      - { name: summary, label: 요약, widget: string, required: false, hint: '글 목록에 보일 한 줄. 비우면 본문 앞부분이 나옵니다.' }
+      - { name: body, label: 본문, widget: richtext }
