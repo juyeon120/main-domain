@@ -5,10 +5,11 @@
 
 .bar { position: sticky; top: 0; z-index: 10; background: var(--bar); color: #fff; }
 .bar-in { display: flex; align-items: center; max-width: 1240px; height: 50px; margin: 0 auto; padding: 0 12px; }
-.brand { margin-right: 10px; color: #fff; font-weight: 800; font-size: 17px; letter-spacing: -.02em; text-decoration: none; }
+.brand { margin-right: 10px; color: #fff; font-weight: 800; font-size: 17px; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
 .bar-link { display: inline-flex; align-items: center; gap: 6px; height: 50px; padding: 0 12px; border: 0; background: none; color: #fff; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .bar-link:hover { background: rgb(0 0 0 / .14); }
 .bar :focus-visible { outline-color: #fff; outline-offset: -3px; }
+.search-open, .search-close { display: none; }
 .bar-end { display: flex; align-items: center; margin-left: auto; min-width: 0; }
 .search { position: relative; display: flex; width: 300px; min-width: 0; height: 34px; border-radius: 4px; background: var(--paper); color: var(--ink); }
 .search input { flex: 1; min-width: 0; padding: 0 8px; border: 0; background: none; outline: 0; }
@@ -25,7 +26,7 @@
 .layout:not(:has(.side)) { grid-template-columns: minmax(0, 1fr); }
 .doc { min-height: 60vh; padding: 22px 24px 32px; border: 1px solid var(--line); background: var(--paper); }
 .doc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.doc-head h1 { margin: 0; font-size: 34px; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.doc-head h1 { margin: 0; font-size: 34px; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; word-break: keep-all; overflow-wrap: anywhere; }
 .acts { display: flex; flex: none; margin-top: 5px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
 .acts a { padding: 5px 14px; color: var(--ink); text-decoration: none; font-size: 14px; white-space: nowrap; }
 .acts a:not([hidden]) + a { border-left: 1px solid var(--line); }
@@ -57,10 +58,11 @@
 .welcome-count { margin-top: 10px !important; color: var(--dim); font-size: 14px; }
 .entries, .rows, .terms { padding: 0 !important; list-style: none; }
 .entries li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; margin: 0; padding: 11px 0; border-bottom: 1px solid var(--soft); }
-.entry-title { font-size: 17px; font-weight: 600; }
-.entries time, .rows time { color: var(--dim); font-size: 14px; font-variant-numeric: tabular-nums; }
+.entry-title { font-size: 17px; font-weight: 600; word-break: keep-all; }
+.entries time, .rows time { flex: none; color: var(--dim); font-size: 14px; font-variant-numeric: tabular-nums; }
 .entries p { grid-column: 1 / -1; margin: 3px 0 0; color: var(--dim); font-size: 14px; }
 .rows li { display: flex; gap: 14px; align-items: baseline; margin: 0; padding: 7px 4px; border-bottom: 1px solid var(--soft); }
+.rows a, .toc li { word-break: keep-all; }
 .row-tags { margin-left: auto; color: var(--dim); font-size: 13.5px; text-align: right; }
 .terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 16px; }
 .terms span { color: var(--dim); font-size: 13.5px; }
@@ -95,15 +97,51 @@
   .side { padding: 16px; }
   .doc-head h1 { font-size: 27px; }
   .bar-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .bar-link { padding: 0 10px; }
+  .bar-link { padding: 0 13px; }
+  .foot { padding: 4px 16px 30px; }
 }
 @media (max-width: 560px) {
-  .brand { margin-right: 2px; font-size: 15px; }
-  .bar-in { padding: 0 8px; }
-  .bar-link { padding: 0 7px; }
-  .search [data-random] { display: none; }
-  .search input { padding-left: 10px; }
-  .search .search-btn { width: 30px; }
-  .suggest { position: fixed; top: 50px; }
+  .bar-in { padding: 0 4px 0 16px; }
+  .brand { margin-right: auto; line-height: 50px; }
+  /* 검색칸은 돋보기를 누르면 상단바 전체로 펼쳐진다 */
+  .search-open { display: inline-flex; }
+  .bar-end, .searching :is(.brand, .bar-link:not(.search-close)) { display: none; }
+  .searching .bar-in { padding-left: 8px; }
+  .searching .bar-end { display: flex; flex: 1; margin: 0; }
+  .searching .search-close { display: inline-flex; }
+  .search { flex: 1; height: 40px; }
+  .search-btn { width: 42px; }
+  .suggest { position: fixed; top: 50px; max-height: calc(100dvh - 58px); overflow-y: auto; }
+
+  /* 제목은 폭을 다 쓰고, 단추는 수정 시각 옆으로 내린다 */
+  .doc-head { display: block; }
+  .acts { float: right; margin: 8px 0 0 12px; }
+  .stamp { margin-top: 8px; padding: 10px 0; font-size: 13px; line-height: 20px; text-align: left; }
+  .cats { clear: both; }
+  .cats ul { gap: 0 16px; }
+  .cats li + li::before { content: none; }
+  .toc { width: auto; padding: 8px 16px; }
+  .entries li { display: flex; flex-direction: column; }
+  .entries time { order: 1; margin-top: 4px; font-size: 13px; }
   .row-tags { display: none; }
+  .nearby { grid-template-columns: 1fr; }
+  .nearby .next { grid-column: auto; }
+}
+/* 손가락으로 누르는 화면: 누르는 자리를 키우고, 목록은 줄 전체가 링크가 된다 */
+@media (pointer: coarse) {
+  .acts a { padding: 9px 16px; }
+  .cats { padding: 0 12px; }
+  .cats-label, .cats a { display: block; padding: 9px 0; }
+  .toc summary { padding: 6px 0; }
+  .toc ol { margin-top: 0; }
+  .toc li { padding-top: 8px; padding-bottom: 8px; line-height: 1.5; }
+  .terms li { margin: 0; padding: 9px 0; }
+  .rows li { padding: 10px 4px; }
+  .side-box li { padding: 9px 14px; }
+  .side-more { padding: 12px 14px; }
+  .suggest a { padding: 11px 16px; }
+  .search-page :is(input, button) { min-height: 44px; }
+  .foot a { display: inline-block; padding: 10px 4px; }
+  :is(.toc, .terms, .rows, .entries, .side-box) li { position: relative; }
+  :is(.toc, .terms, .rows, .entries, .side-box) li > a:first-of-type::after { content: ""; position: absolute; inset: 0; }
 }

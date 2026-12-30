@@ -32,9 +32,12 @@ const ICONS = {
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.700"/><path d="m4 18 5-4 3 2 4-4 5 5"/>', table: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M10 5v14"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', open: '<path d="M14 4h6v6M20 4 11 13M18 14v6H4V6h6"/>',
   task: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>', md: '<path d="M3 6h18v12H3z"/><path d="M6.500 15V9l2.500 3 2.500-3v6M16.500 9v5.500m-2.200-2 2.200 2.300 2.200-2.300"/>',
+  undo: '<path d="M9 5 4 10l5 5"/><path d="M4 10h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 5 5 5-5 5"/><path d="M20 10H10a6 6 0 0 0 0 12h3"/>',
+  indent: '<path d="M4 5h16M11 12h9M4 19h16M4 9l3 3-3 3"/>', outdent: '<path d="M4 5h16M11 12h9M4 19h16M7 9l-3 3 3 3"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
 };
 const icon = (n) => { const s = h("span", { class: "i" }); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; return s; };
+const touch = matchMedia("(hover: none)"); // 손가락으로 쓰는 화면
 const clock = (d = new Date()) => d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
 const day = (s) => (s ? kst(parseDate(s)).slice(0, 10) : "");
 
@@ -206,11 +209,15 @@ async function edit({ key, path }) {
   const mdBtn = h("button", { type: "button", class: "ghost wide", title: "저장되는 마크다운 원문 보기", onclick: () => { const s = !work.classList.contains("source"); localStorage.setItem("blog.mode", s ? "source" : "rich"); startEditor(s); ed.focus(); } }, icon("md"), h("span", {}, "마크다운"));
   const count = h("span", { class: "count" });
   const recount = () => { count.textContent = `${post.body.replace(/\s/g, "").length.toLocaleString()}자`; };
-  const tool = (name, label, face, key) => h("button", { type: "button", "aria-label": label, title: key ? `${label} (${key})` : label, onmousedown: (e) => e.preventDefault(), onclick: () => (name === "image" ? picker.click() : ed.run(name)) }, face);
+  const tool = (name, label, face, key) => h("button", { type: "button", "aria-label": label, title: key ? `${label} (${key})` : label, onmousedown: (e) => e.preventDefault(), onclick: () => { if (name === "image") picker.click(); else if (ed.run(name) === false) toast("링크를 걸 글자를 먼저 고르세요."); } }, face);
+  // 단축키와 Tab, 블록 손잡이를 쓸 수 없는 터치 화면에만 보인다
+  const extra = (cls, ...kids) => h("span", { class: "touch " + cls }, kids);
   const sep = () => h("span", { class: "sep" });
   const tools = h("div", { class: "tools", role: "toolbar", "aria-label": "서식" },
+    extra("", tool("undo", "되돌리기", icon("undo")), tool("redo", "다시 하기", icon("redo"))),
+    extra("block-only", tool("menu", "블록 메뉴", icon("more")), tool("outdent", "내어쓰기", icon("outdent")), tool("indent", "들여쓰기", icon("indent")), sep()),
     tool("h1", "제목1", "H1"), tool("h2", "제목2", "H2"), tool("h3", "제목3", "H3"), sep(),
-    tool("bold", "굵게", h("b", {}, "B"), "Ctrl+B"), tool("italic", "기울임", h("i", {}, "I"), "Ctrl+I"), tool("strike", "취소선", h("s", {}, "S")), sep(),
+    tool("bold", "굵게", h("b", {}, "B"), "Ctrl+B"), tool("italic", "기울임", h("i", {}, "I"), "Ctrl+I"), tool("strike", "취소선", h("s", {}, "S")), extra("block-only", tool("underline", "밑줄", h("u", {}, "U"))), extra("", tool("code", "코드", h("span", { class: "fn" }, "</>"))), sep(),
     tool("quote", "인용", icon("quote")), tool("ul", "목록", icon("ul")), tool("ol", "번호 목록", icon("ol")), tool("task", "할 일", icon("task")), sep(),
     tool("link", "링크", icon("link"), "Ctrl+K"), tool("image", "그림", icon("image")), tool("codeblock", "코드 블록", icon("code")), tool("table", "표", icon("table")), tool("footnote", "각주", h("span", { class: "fn" }, "[1]")));
 
@@ -243,7 +250,11 @@ async function edit({ key, path }) {
 
   const onHide = () => document.visibilityState === "hidden" && flush();
   document.addEventListener("visibilitychange", onHide); addEventListener("resize", fit); addEventListener("pagehide", flush);
-  leave = () => { closed = true; flush(); ed.destroy(); urls.forEach((x) => URL.revokeObjectURL(x)); document.removeEventListener("visibilitychange", onHide); removeEventListener("resize", fit); removeEventListener("pagehide", flush); document.querySelectorAll("dialog").forEach((d) => d.remove()); };
+  // 화면 키보드가 뜨면 남은 높이에 맞춘다. iOS는 키보드가 떠도 페이지 높이를 줄이지 않는다
+  const view = window.visualViewport;
+  const fitKeyboard = () => { if (!touch.matches || view.scale > 1.01) return; app.style.height = `${view.height}px`; scrollTo(0, 0); };
+  view?.addEventListener("resize", fitKeyboard);
+  leave = () => { closed = true; view?.removeEventListener("resize", fitKeyboard); app.style.height = ""; flush(); ed.destroy(); urls.forEach((x) => URL.revokeObjectURL(x)); document.removeEventListener("visibilitychange", onHide); removeEventListener("resize", fit); removeEventListener("pagehide", flush); document.querySelectorAll("dialog").forEach((d) => d.remove()); };
 
   // ── 발행 창 ──
   function publish() {
@@ -305,7 +316,7 @@ async function edit({ key, path }) {
         } }, "수정 버리기"),
         h("button", { type: "button", class: "btn", onclick: () => dialog.close() }, "더 쓰기"), send));
     const dialog = h("dialog", { class: "publish", "aria-label": "발행 설정", onclose: () => dialog.remove() }, form);
-    showUrl(); document.body.append(dialog); relabel(); dialog.showModal(); (isNew ? slug : send).focus();
+    showUrl(); document.body.append(dialog); relabel(); dialog.showModal(); (isNew && !touch.matches ? slug : send).focus({ preventScroll: true }); // 터치 화면에서는 키보드가 창을 가리지 않게
   }
 }
 

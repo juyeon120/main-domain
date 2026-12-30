@@ -6,6 +6,7 @@
     <a class="bar-link" href="/posts/">{{ partial "icon.html" "clock" }}<span>모든 글</span></a>
     <a class="bar-link" href="/tags/">{{ partial "icon.html" "folder" }}<span>분류</span></a>
     <a class="bar-link owner" href="/admin/#/new" hidden>{{ partial "icon.html" "pencil" }}<span>글쓰기</span></a>
+    <a class="bar-link search-open" href="/search/">{{ partial "icon.html" "search" }}<span>검색</span></a>
     <div class="bar-end">
       <form class="search" action="/search/" role="search">
         {{- if $posts }}
@@ -15,6 +16,7 @@
         <button class="search-btn" aria-label="검색" title="검색">{{ partial "icon.html" "search" }}</button>
         <ul class="suggest" id="suggest" role="listbox" aria-label="검색 제안" hidden></ul>
       </form>
+      <button type="button" class="bar-link search-close">{{ partial "icon.html" "close" }}<span>검색 닫기</span></button>
     </div>
   </nav>
 </header>

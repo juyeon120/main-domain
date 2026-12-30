@@ -64,6 +64,7 @@ const block = (view, text, pick) => {
 };
 
 export const actions = {
+  undo, redo,
   h1: (v) => prefix(v, () => "# "), h2: (v) => prefix(v, () => "## "), h3: (v) => prefix(v, () => "### "),
   bold: (v) => surround(v, "**", "굵게"), italic: (v) => surround(v, "*", "기울임"), strike: (v) => surround(v, "~~", "취소선"), code: (v) => surround(v, "`", "코드"),
   quote: (v) => prefix(v, () => "> "), ul: (v) => prefix(v, () => "- "), ol: (v) => prefix(v, (i) => `${i + 1}. `), task: (v) => prefix(v, () => "- [ ] "),

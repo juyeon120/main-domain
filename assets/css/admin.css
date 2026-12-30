@@ -39,6 +39,7 @@ body { background: var(--paper); }
 .list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .list h1 { margin: 0; font-size: 28px; letter-spacing: -.03em; }
 .list h2 { margin: 28px 0 4px; font-size: 14px; color: var(--dim); }
+.posts > .err { margin-top: 10px; }
 .posts ul { margin: 8px 0 0; padding: 0; list-style: none; }
 .posts li { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--soft); }
 .row { flex: 1; min-width: 0; padding: 14px 6px; color: inherit; text-decoration: none; }
@@ -50,7 +51,7 @@ body { background: var(--paper); }
 
 .work { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .work.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.write { overflow-y: auto; cursor: text; }
+.write { overflow-y: auto; overscroll-behavior: contain; cursor: text; }
 .page { display: flex; flex-direction: column; min-height: 100%; max-width: 780px; margin: 0 auto; padding: 36px 32px 0; }
 .title { width: 100%; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; background: none; font-size: 36px; font-weight: 800; line-height: 1.3; letter-spacing: -.03em; }
 .title::placeholder, .tag-in::placeholder { color: var(--dim); opacity: .65; }
@@ -63,6 +64,7 @@ body { background: var(--paper); }
 .tools button { flex: none; display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 7px; border: 0; border-radius: 7px; background: none; color: var(--dim); font-size: 15px; font-weight: 600; cursor: pointer; }
 .tools button:hover { background: var(--fill); color: var(--ink); }
 .tools b { font-weight: 800; } .tools i { font-family: Georgia, serif; font-size: 17px; } .fn { font-size: 13px; }
+.touch { display: none; }
 .sep { flex: none; width: 1px; height: 18px; margin: 0 6px; background: var(--line); }
 
 .body { flex: 1; display: flex; flex-direction: column; }
@@ -112,13 +114,17 @@ dialog h2 { margin: 0 0 14px; font-size: 21px; letter-spacing: -.02em; }
 @media (max-width: 999px) {
   .work.split { grid-template-columns: minmax(0, 1fr); }
   .work.split .write { display: none; }
-  .preview { padding: 0; border: 0; } .sheet { border: 0; }
+  .preview { padding: 0; border: 0; } .sheet { padding: 18px 16px 40px; border: 0; } .sheet > h1 { font-size: 27px; word-break: keep-all; }
 }
 @media (max-width: 640px) {
   .top { padding: 0 8px; gap: 4px; }
   .top .count, .top .wide span:not(.i) { display: none; }
-  .page { padding: 20px 18px 0; } .title { font-size: 28px; }
-  .tools button { min-width: 40px; height: 40px; }
+  .page { padding: 20px 18px 0; } .title { font-size: 28px; word-break: keep-all; }
+  .tools { margin: 0 -18px; padding: 4px 10px; }
+  .list { padding-top: 22px; }
+  .row-title { white-space: normal; word-break: keep-all; }
+  dialog { padding: 20px 18px; }
+  .publish .row-end { flex-wrap: wrap; } .publish .row-end .btn { flex: 1 0 auto; margin: 0; } .publish .row-end .left { order: 1; flex-basis: 100%; }
 }
 /* 블록 편집기 */
 .work:not(.source) .tools { display: none; }
@@ -176,4 +182,22 @@ dialog h2 { margin: 0 0 14px; font-size: 21px; letter-spacing: -.02em; }
 .linkbox input { width: min(280px, 50vw); height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; } .linkbox :is(button, a) { padding: 4px 9px; border: 0; border-radius: 6px; background: none; color: var(--ink); font-size: 14px; text-decoration: none; cursor: pointer; } .linkbox :is(button, a):hover { background: var(--soft); }
 .tablebar { position: absolute; z-index: 2; display: flex; gap: 2px; } .tablebar button { padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--dim); font-size: 13px; cursor: pointer; white-space: nowrap; } .tablebar button:hover { background: var(--fill); color: var(--ink); }
 @media (min-width: 641px) { .page { padding-left: 76px; padding-right: 60px; } }
-@media (hover: none) { .work:not(.source) .tools { display: flex; } .grip { display: none; } .nt .b-img input { opacity: 1; } }
+/* 손가락으로 쓰는 화면. 마우스를 올려야 나오는 손잡이 대신 도구 막대를 늘 보인다 */
+@media (hover: none) {
+  .work:not(.source) .tools, .touch { display: flex; align-items: center; } .source .touch.block-only { display: none; }
+  .grip { display: none; }
+  .btn, .ghost { min-height: 44px; } .ghost { min-width: 44px; }
+  .tools button { min-width: 44px; height: 44px; }
+  .chip { min-height: 40px; } .tag-in { min-height: 40px; }
+  .login a.brand, .top a.brand { padding: 10px 0; } .login summary { padding: 10px 0; }
+  .toast button { flex: none; width: 40px; height: 40px; }
+  .nt .b-img input { min-height: 40px; font-size: 16px; opacity: 1; }
+  .nt summary { padding: 8px 0; } .nt [data-type="details"] > button { top: 9px; } .nt [data-type="details"] > button::after { content: ""; position: absolute; inset: -9px; }
+  .nt [data-type="taskList"] input { width: 21px; height: 21px; }
+  .tablebar { flex-wrap: wrap; width: 100%; } .tablebar button { min-height: 40px; padding: 3px 12px; }
+  .nt .tableWrapper { margin-bottom: 100px; }
+  .linkbox input { height: 40px; } .linkbox :is(button, a) { padding: 9px 10px; }
+  .slash-item { min-height: 44px; }
+  /* 블록 메뉴는 아래에서 올라오는 판으로 */
+  .menu { inset: auto 8px 8px !important; width: auto; max-height: min(60dvh, 460px); } .menu kbd { display: none; }
+}

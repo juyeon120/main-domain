@@ -282,7 +282,7 @@ export function createRich({ parent, doc, resolve, onChange, onFiles, onImage, o
     closeLink();
     if (editor.isActive("link")) editor.commands.extendMarkRange("link");
     const { from, to, empty } = editor.state.selection, href = editor.getAttributes("link").href ?? "";
-    if (empty && !href) return;
+    if (empty && !href) return false;
     const input = el("input", { type: "url", value: href, placeholder: "링크 붙여넣기", spellcheck: false }); input.setAttribute("aria-label", "링크 주소");
     const apply = () => {
       const v = input.value.trim(); closeLink();
@@ -317,7 +317,7 @@ export function createRich({ parent, doc, resolve, onChange, onFiles, onImage, o
     element: host,
     extensions: [
       ...blocks({ resolve }), Slash, Notion, LastTab, Hint,
-      BubbleMenu.configure({ element: bar, updateDelay: 80, options: { placement: "top-start", offset: 8 }, shouldShow: ({ editor: ed, state }) => !state.selection.empty && !(state.selection instanceof NodeSelection) && !ed.isActive("codeBlock") && !ed.isActive("rawBlock") && !linkBox && (ed.isFocused || bar.contains(document.activeElement)) }),
+      BubbleMenu.configure({ element: bar, updateDelay: 80, options: { placement: "top-start", offset: 8 }, shouldShow: ({ editor: ed, state }) => !matchMedia("(hover: none)").matches && !state.selection.empty && !(state.selection instanceof NodeSelection) && !ed.isActive("codeBlock") && !ed.isActive("rawBlock") && !linkBox && (ed.isFocused || bar.contains(document.activeElement)) }),
     ],
     content,
     editorProps: {
@@ -341,7 +341,7 @@ export function createRich({ parent, doc, resolve, onChange, onFiles, onImage, o
         if (!on) return;
         const { $from } = ed.state.selection; let d = $from.depth; while (d && $from.node(d).type.name !== "table") d--;
         const t = d && ed.view.nodeDOM($from.before(d)); if (!t) return;
-        const r = (t.querySelector?.("table") ?? t).getBoundingClientRect(), o = wrap.getBoundingClientRect(); tableBar.style.left = r.left - o.left + "px"; tableBar.style.top = r.bottom - o.top + 6 + "px";
+        const r = (t.querySelector?.("table") ?? t).getBoundingClientRect(), o = wrap.getBoundingClientRect(); tableBar.style.left = Math.max(0, r.left - o.left) + "px"; tableBar.style.top = r.bottom - o.top + 6 + "px";
       });
     },
   });
@@ -418,7 +418,10 @@ export function createRich({ parent, doc, resolve, onChange, onFiles, onImage, o
   return {
     editor, focus: (at) => editor.commands.focus(at),
     run(name) {
-      if (NAMES[name]) turn(editor, NAMES[name]);
+      if (name === "menu") return void openMenu();
+      if (name === "undo" || name === "redo" || name === "underline" || name === "code") editor.commands[{ undo: "undo", redo: "redo", underline: "toggleUnderline", code: "toggleCode" }[name]]();
+      else if (name === "indent" || name === "outdent") editor.commands[name === "indent" ? "sinkListItem" : "liftListItem"](kindOf(editor) === "task" ? "taskItem" : "listItem");
+      else if (NAMES[name]) turn(editor, NAMES[name]);
       else if (name === "bold") editor.commands.toggleBold(); else if (name === "italic") editor.commands.toggleItalic(); else if (name === "strike") editor.commands.toggleStrike();
       else if (name === "link") return openLink(); else if (name === "table") editor.commands.insertTable({ rows: 3, cols: 3, withHeaderRow: true }); else if (name === "footnote") addFootnote(editor);
       editor.commands.focus();

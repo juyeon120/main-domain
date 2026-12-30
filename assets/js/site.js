@@ -51,12 +51,18 @@ if (form) {
     at = -1; mark();
     box.hidden = !hits.length; input.setAttribute("aria-expanded", String(!!hits.length));
   };
+  // 좁은 화면에서는 돋보기를 눌러야 검색칸이 나온다
+  const bar = $(".bar"), opener = $(".search-open");
+  const expand = (on) => { bar.classList.toggle("searching", on); if (on) input.focus(); else close(); };
+  opener.addEventListener("click", (e) => { const page = $(".search-page input"); e.preventDefault(); if (page) { page.focus(); page.select(); } else expand(true); });
+  $(".search-close").addEventListener("click", () => { input.value = ""; expand(false); opener.focus(); });
+  box.addEventListener("mousedown", (e) => e.preventDefault()); // 누르는 동안 초점이 빠져 제안이 닫히지 않게
   input.addEventListener("focus", loadIndex, { once: true });
   input.addEventListener("input", show);
   input.addEventListener("keydown", (e) => {
     if (e.isComposing) return;
     const n = box.children.length;
-    if (e.key === "Escape") close();
+    if (e.key === "Escape") { if (box.hidden && bar.classList.contains("searching")) { expand(false); opener.focus(); } else close(); }
     else if (n && !box.hidden && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
       e.preventDefault(); at = (at + (e.key === "ArrowDown" ? 1 : at < 0 ? 0 : -1) + n) % n; mark();
     } else if (e.key === "Enter" && at >= 0) { e.preventDefault(); location.href = $("a", box.children[at]).href; }
@@ -75,7 +81,7 @@ if (form) {
     if (all.length) location.href = all[Math.floor(Math.random() * all.length)].url;
   });
   addEventListener("keydown", (e) => {
-    if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); }
+    if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); if (opener.offsetParent) opener.click(); else input.focus(); }
   });
 }
 
@@ -160,18 +166,22 @@ $$(".article .footnote-ref").forEach((a) => {
   };
   a.addEventListener("mouseenter", open); a.addEventListener("focus", open);
   a.addEventListener("mouseleave", () => setTimeout(() => { if (!pop?.matches(":hover")) closePop(); }, 180));
-  a.addEventListener("blur", closePop);
+  a.addEventListener("blur", (e) => { if (!pop?.contains(e.relatedTarget)) closePop(); });
+  // 터치 화면에서는 글 끝으로 뛰지 않고 그 자리에서 보여 준다
+  a.addEventListener("click", (e) => { if (matchMedia("(hover: none)").matches) { e.preventDefault(); open(); } });
 });
 addEventListener("keydown", (e) => e.key === "Escape" && closePop());
 document.addEventListener("click", (e) => { if (pop && !pop.contains(e.target) && !e.target.closest(".footnote-ref")) closePop(); });
 
 // ── 코드 복사 ──
 $$(".article pre").forEach((pre) => {
+  const box = document.createElement("div"); // 코드를 옆으로 밀어도 단추는 제자리에 있게 감싼다
+  box.className = "code"; pre.before(box); box.append(pre);
   const b = document.createElement("button");
   b.type = "button"; b.className = "copy"; b.textContent = "복사";
   b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("code", pre)?.textContent ?? pre.textContent); b.textContent = "복사됨"; } catch { b.textContent = "복사 실패"; }
     setTimeout(() => (b.textContent = "복사"), 1500);
   });
-  pre.append(b);
+  box.append(b);
 });
