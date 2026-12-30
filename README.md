@@ -1,6 +1,6 @@
 # juyeon120.github.io
 
-공부한 것을 기록하는 기술 블로그. https://juyeon120.github.io
+공부한 것을 기록하는 기술 블로그. https://kimseongmo.com
 
 Hugo + PaperMod 로 만들었고, `main`에 push하면 GitHub Actions가 빌드해 배포한다.
 
@@ -21,6 +21,7 @@ flowchart LR
 ```
 
 - 배포 과정은 `.github/workflows/hugo.yaml`에 있다. 빌드(`build`)와 배포(`deploy`)로 나뉘고, 배포는 GitHub가 발급하는 임시 토큰(OIDC)을 써서 따로 보관할 비밀 키가 없다.
+- 주소는 GitHub Pages 설정의 커스텀 도메인을 따른다. 빌드할 때 `--baseURL` 로 넘겨서 `hugo.yaml` 의 `baseURL` 값을 덮어쓴다.
 - Hugo 버전은 워크플로에 고정해 두었다. 로컬과 같은 버전을 써야 미리보기와 배포 결과가 같다.
 - 검색도 서버 없이 된다. 빌드할 때 만든 `index.json`을 브라우저가 받아 Fuse.js로 찾는다.
 
