@@ -1,10 +1,11 @@
 // 미리보기. 블로그의 article.css 를 그대로 쓰므로 실제 글과 같은 모양이다
 import { Marked, markedFootnote, DOMPurify } from "./vendor.js";
+import { unguard } from "./markdown.js";
 
 const marked = new Marked({ gfm: true }).use(markedFootnote());
 export function renderPreview(el, body, resolve) {
   const box = document.createElement("div");
-  box.append(DOMPurify.sanitize(marked.parse(body), { RETURN_DOM_FRAGMENT: true, FORBID_TAGS: ["style", "form"] }));
+  box.append(DOMPurify.sanitize(marked.parse(unguard(body)), { RETURN_DOM_FRAGMENT: true, FORBID_TAGS: ["style", "form"] }));
   const count = [];
   const heads = [...box.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter((h) => !h.closest(".footnotes"));
   const stack = [];

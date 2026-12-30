@@ -5,6 +5,7 @@ import { getDraft, allDrafts, putDraft, dropDraft } from "./drafts.js";
 import { prepareImage, publicPath } from "./images.js";
 import { renderPreview } from "./preview.js";
 import { createEditor } from "./editor.js";
+import { createRich } from "./rich.js";
 
 const app = document.getElementById("app");
 const REPO = app.dataset.repo;
@@ -30,6 +31,7 @@ const ICONS = {
   ol: '<path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M4 14.5c2.5-1.500 3 .5 0 4h3"/>', code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>', link: '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.300 1.300M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.300-1.300"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.700"/><path d="m4 18 5-4 3 2 4-4 5 5"/>', table: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M10 5v14"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', open: '<path d="M14 4h6v6M20 4 11 13M18 14v6H4V6h6"/>',
+  task: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>', md: '<path d="M3 6h18v12H3z"/><path d="M6.500 15V9l2.500 3 2.500-3v6M16.500 9v5.500m-2.200-2 2.200 2.300 2.200-2.300"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
 };
 const icon = (n) => { const s = h("span", { class: "i" }); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; return s; };
@@ -163,7 +165,7 @@ async function edit({ key, path }) {
   const changed = () => { dirty = true; status.textContent = "저장하는 중…"; clearTimeout(timer); timer = setTimeout(flush, 500); };
 
   const title = h("textarea", { class: "title", rows: 1, placeholder: "제목", "aria-label": "제목", spellcheck: "false", oninput: () => { post.title = title.value.replace(/\n/g, " "); fit(); changed(); preview(); },
-    onkeydown: (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (e.ctrlKey || e.metaKey) publish(); else tagIn.focus(); } } });
+    onkeydown: (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (e.ctrlKey || e.metaKey) publish(); else ed.focus("start"); } } });
   title.value = post.title;
   const fit = () => { title.style.height = "auto"; title.style.height = title.scrollHeight + "px"; };
 
@@ -201,14 +203,15 @@ async function edit({ key, path }) {
     preview(); fit();
   };
 
+  const mdBtn = h("button", { type: "button", class: "ghost wide", title: "저장되는 마크다운 원문 보기", onclick: () => { const s = !work.classList.contains("source"); localStorage.setItem("blog.mode", s ? "source" : "rich"); startEditor(s); ed.focus(); } }, icon("md"), h("span", {}, "마크다운"));
   const count = h("span", { class: "count" });
   const recount = () => { count.textContent = `${post.body.replace(/\s/g, "").length.toLocaleString()}자`; };
   const tool = (name, label, face, key) => h("button", { type: "button", "aria-label": label, title: key ? `${label} (${key})` : label, onmousedown: (e) => e.preventDefault(), onclick: () => (name === "image" ? picker.click() : ed.run(name)) }, face);
   const sep = () => h("span", { class: "sep" });
   const tools = h("div", { class: "tools", role: "toolbar", "aria-label": "서식" },
-    tool("h1", "큰 제목", "H1", "Ctrl+Alt+1"), tool("h2", "중간 제목", "H2", "Ctrl+Alt+2"), tool("h3", "작은 제목", "H3", "Ctrl+Alt+3"), sep(),
-    tool("bold", "굵게", h("b", {}, "B"), "Ctrl+B"), tool("italic", "기울임", h("i", {}, "I"), "Ctrl+I"), tool("strike", "취소선", h("s", {}, "S"), "Ctrl+Shift+X"), sep(),
-    tool("quote", "인용", icon("quote")), tool("ul", "목록", icon("ul")), tool("ol", "번호 목록", icon("ol")), sep(),
+    tool("h1", "제목1", "H1"), tool("h2", "제목2", "H2"), tool("h3", "제목3", "H3"), sep(),
+    tool("bold", "굵게", h("b", {}, "B"), "Ctrl+B"), tool("italic", "기울임", h("i", {}, "I"), "Ctrl+I"), tool("strike", "취소선", h("s", {}, "S")), sep(),
+    tool("quote", "인용", icon("quote")), tool("ul", "목록", icon("ul")), tool("ol", "번호 목록", icon("ol")), tool("task", "할 일", icon("task")), sep(),
     tool("link", "링크", icon("link"), "Ctrl+K"), tool("image", "그림", icon("image")), tool("codeblock", "코드 블록", icon("code")), tool("table", "표", icon("table")), tool("footnote", "각주", h("span", { class: "fn" }, "[1]")));
 
   const mount = h("div", { class: "body" });
@@ -216,13 +219,25 @@ async function edit({ key, path }) {
   const work = h("main", { class: "work" }, write, side);
   app.replaceChildren(h("header", { class: "top" },
     h("a", { class: "ghost wide", href: "#/", "aria-label": "내 글로 돌아가기" }, icon("back"), h("span", {}, "내 글")), status,
-    h("div", { class: "top-end" }, count, eye, h("button", { type: "button", class: "btn main", onclick: () => publish() }, "발행"))), work);
-  const ed = createEditor({ parent: mount, doc: post.body, resolve, onImage: () => picker.click(), onFiles: addFiles, onPublish: () => publish(),
-    onSave: () => { dirty = true; flush().then(() => toast("이 브라우저에 저장했습니다. 사이트에 올리려면 발행을 누르세요.")); },
-    onChange: (text) => { post.body = text; changed(); preview(); recount(); } });
+    h("div", { class: "top-end" }, count, mdBtn, eye, h("button", { type: "button", class: "btn main", onclick: () => publish() }, "발행"))), work);
+  // 기본은 노션처럼 치는 블록 편집기. "마크다운"을 누르면 저장되는 원문을 그대로 고친다
+  let ed;
+  const startEditor = (source) => {
+    ed?.destroy(); mount.replaceChildren();
+    const opts = { parent: mount, doc: post.body, resolve, onImage: () => picker.click(), onFiles: addFiles, onPublish: () => publish(),
+      onSave: () => { dirty = true; flush().then(() => toast("이 브라우저에 저장했습니다. 사이트에 올리려면 발행을 누르세요.")); },
+      onChange: (text) => { post.body = text; changed(); preview(); recount(); } };
+    if (!source) {
+      try { ed = createRich(opts); }
+      catch (e) { console.error(e); mount.replaceChildren(); source = true; toast("이 글은 블록으로 열 수 없어서 마크다운으로 엽니다.", { bad: true }); }
+    }
+    if (source) ed = createEditor(opts);
+    work.classList.toggle("source", source); mdBtn.setAttribute("aria-pressed", String(source));
+  };
+  startEditor(localStorage.getItem("blog.mode") === "source");
   write.addEventListener("scroll", () => { if (!side.hidden) side.scrollTop = (write.scrollTop / Math.max(1, write.scrollHeight - write.clientHeight)) * (side.scrollHeight - side.clientHeight); }, { passive: true });
   write.addEventListener("mousedown", (e) => { if (e.target === write || e.target.classList.contains("page")) { e.preventDefault(); ed.focus(); } });
-  drawTags(); recount(); setPreview(wide.matches && localStorage.getItem("blog.preview") !== "0", false);
+  drawTags(); recount(); setPreview(wide.matches && localStorage.getItem("blog.preview") === "1", false);
   if (restored) toast("올리지 않은 수정본을 이어서 엽니다. 버리려면 발행 창에서 되돌릴 수 있습니다.");
   (post.title ? ed : title).focus();
 

@@ -1,4 +1,4 @@
-// 마크다운 편집기 (CodeMirror 6). 쓰는 글자가 곧 저장되는 마크다운이고, 서식은 그 위에 입힌다
+// 마크다운 원문 편집기 (CodeMirror 6). 기본 편집기는 rich.js 다. 쓰는 글자가 곧 저장되는 마크다운이고, 서식은 그 위에 입힌다
 import {
   EditorState, StateField, EditorView, keymap, placeholder, drawSelection, dropCursor, Decoration, WidgetType,
   history, historyKeymap, defaultKeymap, indentWithTab, undo, redo, syntaxHighlighting, HighlightStyle,
@@ -64,7 +64,7 @@ const block = (view, text, pick) => {
 };
 
 export const actions = {
-  h1: (v) => prefix(v, () => "## "), h2: (v) => prefix(v, () => "### "), h3: (v) => prefix(v, () => "#### "),
+  h1: (v) => prefix(v, () => "# "), h2: (v) => prefix(v, () => "## "), h3: (v) => prefix(v, () => "### "),
   bold: (v) => surround(v, "**", "굵게"), italic: (v) => surround(v, "*", "기울임"), strike: (v) => surround(v, "~~", "취소선"), code: (v) => surround(v, "`", "코드"),
   quote: (v) => prefix(v, () => "> "), ul: (v) => prefix(v, () => "- "), ol: (v) => prefix(v, (i) => `${i + 1}. `), task: (v) => prefix(v, () => "- [ ] "),
   codeblock: (v) => block(v, "```\n코드\n```\n", "코드"),
@@ -88,7 +88,7 @@ const slash = (onImage) => {
     apply: (view, _c, from, to) => { view.dispatch({ changes: { from, to } }); act(view); view.focus(); },
   });
   const all = [
-    item("큰 제목", "##", actions.h1, "h1 제목"), item("중간 제목", "###", actions.h2, "h2 제목"), item("작은 제목", "####", actions.h3, "h3 제목"),
+    item("제목1", "#", actions.h1, "h1 큰제목"), item("제목2", "##", actions.h2, "h2 중간제목"), item("제목3", "###", actions.h3, "h3 작은제목"),
     item("그림", "파일 고르기", onImage, "image 이미지 사진"), item("목록", "-", actions.ul, "list ul"), item("번호 목록", "1.", actions.ol, "ol list"), item("할 일", "- [ ]", actions.task, "todo task 체크"),
     item("인용", ">", actions.quote, "quote"), item("코드 블록", "```", actions.codeblock, "code"), item("표", "| |", actions.table, "table"), item("각주", "[^1]", actions.footnote, "footnote"), item("구분선", "---", actions.hr, "hr line"),
   ];

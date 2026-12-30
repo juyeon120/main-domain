@@ -52,4 +52,6 @@
 .article :is(.footnote-ref, [data-footnote-ref])::after { content: "]"; }
 .article .footnotes { margin-top: 2.5em; padding-top: .6em; border-top: 1px solid var(--line); font-size: .92em; }
 .article .footnotes hr, .article .footnotes .sr-only { display: none; }
-.article .footnotes p { margin: .2em 0; }
+.article .footnotes p { margin: .2em 0; }.article details { margin: .6em 0; }
+.article summary { cursor: pointer; }
+.article details > :not(summary) { margin-left: 1.15em; }
