@@ -1,6 +1,8 @@
 // GitHub API. 토큰은 이 브라우저의 localStorage 에만 둔다.
 const KEY = "blog.token";
 const BRANCH = "main";
+// 레포가 공개라서 계정 이메일 대신 GitHub의 비공개용 주소로 커밋한다
+const AUTHOR = { name: "juyeon120", email: "319338523+juyeon120@users.noreply.github.com" };
 let repo = "";
 
 export const setRepo = (r) => (repo = r);
@@ -78,7 +80,7 @@ export async function commit({ message, files = [], remove = [], expect }) {
     if (now !== expect.sha) throw Object.assign(new GitHubError(expect.sha ? "다른 곳에서 이 글이 바뀌었습니다." : "같은 주소의 글이 이미 있습니다. 주소를 바꿔 주세요.", 409), { conflict: true, exists: !expect.sha });
     const base = (await api(`/git/commits/${head}`)).tree.sha;
     const made = await api("/git/trees", { method: "POST", body: { base_tree: base, tree } });
-    const c = await api("/git/commits", { method: "POST", body: { message, tree: made.sha, parents: [head] } });
+    const c = await api("/git/commits", { method: "POST", body: { message, tree: made.sha, parents: [head], author: AUTHOR, committer: AUTHOR } });
     try {
       await api(`/git/refs/heads/${BRANCH}`, { method: "PATCH", body: { sha: c.sha, force: false } });
       return { commit: c.sha, sha: (files.find((f) => f.path === expect.path) && (await api(`/contents/${enc(expect.path)}?ref=${c.sha}`)).sha) || null };
