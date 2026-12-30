@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   {{- /* GitHub 토큰을 다루는 화면이라 이 사이트의 코드만 실행하고 GitHub로만 통신한다 */}}
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: blob: data:; connect-src 'self' https://api.github.com{{ if hugo.IsServer }} ws:{{ end }}; base-uri 'none'; form-action 'none'">
-  <title>글쓰기 - {{ site.Params.brand | default site.Title }}</title>
+  <title>글쓰기 - {{ site.Title }}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   {{- $css := slice (resources.Get "css/tokens.css") (resources.Get "css/article.css") (resources.Get "css/admin.css") | resources.Concat "css/admin.bundle.css" | minify | fingerprint }}
   {{- $js := resources.Get "admin/app.js" | js.Build (dict "format" "esm" "minify" true "targetPath" "admin/app.bundle.js") | fingerprint }}
@@ -15,6 +15,6 @@
   <script type="module" src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
 </head>
 <body>
-  <div id="app" data-repo="{{ site.Params.repo }}" data-brand="{{ site.Params.brand }}"><p class="boot">불러오는 중…</p></div>
+  <div id="app" data-repo="{{ site.Params.repo }}" data-brand="{{ site.Title }}"><p class="boot">불러오는 중…</p></div>
 </body>
 </html>

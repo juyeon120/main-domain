@@ -3,7 +3,7 @@
 <article>
   <header class="doc-head"><h1>대문</h1></header>
   <div class="welcome">
-    <p class="welcome-name">{{ site.Params.brand | default site.Title }}</p>
+    <p class="welcome-name">{{ site.Title }}</p>
     <p>{{ site.Params.tagline }}</p>
     <p class="welcome-count">글 <b>{{ len $posts }}</b>개 · 분류 <b>{{ len site.Taxonomies.tags }}</b>개</p>
   </div>
