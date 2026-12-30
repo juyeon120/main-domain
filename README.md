@@ -1,6 +1,47 @@
 # juyeon120.github.io
 
-Hugo + PaperMod 블로그. `main`에 push하면 GitHub Actions가 빌드해 https://juyeon120.github.io 에 배포한다.
+공부한 것을 기록하는 기술 블로그. https://juyeon120.github.io
+
+Hugo + PaperMod 로 만들었고, `main`에 push하면 GitHub Actions가 빌드해 배포한다.
+
+## 아키텍처
+
+글은 마크다운 파일이고, 서버나 데이터베이스가 없다. 배포할 때 Hugo가 글을 HTML로 바꿔 두면 GitHub Pages가 그 파일을 그대로 보여 준다.
+
+```mermaid
+flowchart LR
+  MD["content/posts/*.md<br/>글"] --> H
+  CFG["hugo.yaml<br/>설정·메뉴"] --> H
+  TH["themes/PaperMod<br/>테마 (서브모듈)"] --> H
+  subgraph GA["GitHub Actions"]
+    H["hugo --gc --minify"] --> P["public/<br/>HTML, RSS, index.json"]
+  end
+  P --> PG["GitHub Pages"] --> U["방문자"]
+```
+
+- 배포 과정은 `.github/workflows/hugo.yaml`에 있다. 빌드(`build`)와 배포(`deploy`)로 나뉘고, 배포는 GitHub가 발급하는 임시 토큰(OIDC)을 써서 따로 보관할 비밀 키가 없다.
+- Hugo 버전은 워크플로에 고정해 두었다. 로컬과 같은 버전을 써야 미리보기와 배포 결과가 같다.
+- 검색도 서버 없이 된다. 빌드할 때 만든 `index.json`을 브라우저가 받아 Fuse.js로 찾는다.
+
+## 기술
+
+| 영역 | 사용한 것 |
+|---|---|
+| 사이트 생성 | Hugo extended 0.172.1 |
+| 테마 | PaperMod (Git 서브모듈) |
+| 글 | 마크다운 |
+| 검색 | Fuse.js (테마에 포함) |
+| 배포 | GitHub Actions → GitHub Pages |
+
+## 구조
+
+| 경로 | 내용 |
+|---|---|
+| `content/posts/` | 글. 파일 이름이 주소가 된다 |
+| `content/archives.md`, `content/search.md` | 아카이브, 검색 페이지 |
+| `archetypes/default.md` | 새 글의 기본 틀 |
+| `hugo.yaml` | 사이트 설정, 메뉴, 글 주소 규칙, 검색 옵션 |
+| `themes/PaperMod` | 테마 |
 
 ## 글 쓰기
 
