@@ -1,0 +1,12 @@
+{{ define "main" }}
+<article>
+  <header class="doc-head"><h1>분류</h1></header>
+  <div class="article">
+    {{- with .Data.Terms.Alphabetical }}
+    <ul class="terms">{{ range . }}<li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a> <span>{{ .Count }}</span></li>{{ end }}</ul>
+    {{- else }}
+    <p>아직 분류가 없습니다. 글을 쓸 때 분류를 달면 여기에 모입니다.</p>
+    {{- end }}
+  </div>
+</article>
+{{ end }}

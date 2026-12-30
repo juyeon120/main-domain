@@ -1,0 +1,31 @@
+{{ define "main" }}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+<article>
+  <header class="doc-head"><h1>대문</h1></header>
+  <div class="welcome">
+    <p class="welcome-name">{{ site.Params.brand | default site.Title }}</p>
+    <p>{{ site.Params.tagline }}</p>
+    <p class="welcome-count">글 <b>{{ len $posts }}</b>개 · 분류 <b>{{ len site.Taxonomies.tags }}</b>개</p>
+  </div>
+  <div class="article">
+    <h2 class="plain">새로 쓴 글</h2>
+    {{- with first 10 $posts.ByDate.Reverse }}
+    <ul class="entries">
+      {{- range . }}
+      <li>
+        <a class="entry-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+        {{- with .RawSummary | default (.Plain | htmlUnescape | truncate 110) }}<p>{{ . }}</p>{{ end }}
+      </li>
+      {{- end }}
+    </ul>
+    {{- else }}
+    <p>아직 글이 없습니다. <a class="owner" href="/admin/#/new" hidden>첫 글 쓰기</a></p>
+    {{- end }}
+    {{- with site.Taxonomies.tags.ByCount }}
+    <h2 class="plain">분류</h2>
+    <ul class="terms">{{ range . }}<li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a> <span>{{ .Count }}</span></li>{{ end }}</ul>
+    {{- end }}
+  </div>
+</article>
+{{ end }}

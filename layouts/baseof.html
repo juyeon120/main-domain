@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body>
+  {{ partial "header.html" . }}
+  <div class="layout">
+    <main class="doc" id="top">
+      {{ block "main" . }}{{ end }}
+    </main>
+    {{ partial "sidebar.html" . }}
+  </div>
+  {{ partial "footer.html" . }}
+</body>
+</html>

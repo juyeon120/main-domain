@@ -1,0 +1,10 @@
+{{ define "main" }}
+<article>
+  <header class="doc-head"><h1>검색</h1></header>
+  <form class="search-page" action="/search/" role="search">
+    <input name="q" type="search" aria-label="검색어" placeholder="제목, 분류, 본문에서 찾기" autocomplete="off">
+    <button>검색</button>
+  </form>
+  <div class="article" id="results" aria-live="polite"><noscript>검색하려면 JavaScript를 켜 주세요.</noscript></div>
+</article>
+{{ end }}

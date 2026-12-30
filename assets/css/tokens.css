@@ -1,0 +1,46 @@
+/* 색과 글꼴. 어두운 화면은 [data-theme=dark] (assets/js/theme.js 가 붙인다) */
+:root {
+  --brand: #00a495;
+  --brand-deep: #008275;
+  --bar: #00a495;
+  --bg: #f5f5f5;
+  --paper: #fff;
+  --ink: #212529;
+  --dim: #666c72;
+  --line: #ccc;
+  --soft: #e6e6e6;
+  --fill: #f5f5f5;
+  --link: #0275d8;
+  --ext: #0a7d1c;
+  --quote: #eee;
+  --quote-edge: #71bc6d;
+  --warn: #c0392b;
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, "SF Mono", Menlo, "D2Coding", monospace;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --brand: #17b8a8;
+  --brand-deep: #2cc9b9;
+  --bar: #13211f;
+  --bg: #131415;
+  --paper: #1c1d1f;
+  --ink: #dfe1e3;
+  --dim: #9a9fa5;
+  --line: #44474b;
+  --soft: #2e3033;
+  --fill: #27292c;
+  --link: #ec9f19;
+  --ext: #7fbf6a;
+  --quote: #26282b;
+  --quote-edge: #4f8f4c;
+  --warn: #ff8a7a;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

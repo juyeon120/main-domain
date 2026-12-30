@@ -1,19 +1,19 @@
-baseURL: https://juyeon120.github.io/
+baseURL: https://kimseongmo.com/
 locale: ko-kr
 defaultContentLanguage: ko
 timeZone: Asia/Seoul # 날짜에 시간대가 없으면 한국 시간으로 본다
 title: juyeon120
-theme: PaperMod
 
 enableRobotsTXT: true
+enableGitInfo: true # "최근 수정 시각"을 커밋 시각으로 쓴다
 buildDrafts: false
 buildFuture: false
 
-pagination:
-  pagerSize: 10
+taxonomies:
+  tag: tags # 화면에는 "분류"로 보인다
 
 # 글 주소: content/posts/파일이름.md -> /posts/파일이름/
-# 파일 이름을 영어로 지으면 주소가 깔끔하다. 한 번 발행한 글의 파일 이름은 바꾸지 않는다.
+# 한 번 발행한 글의 파일 이름은 바꾸지 않는다.
 permalinks:
   page:
     posts: /posts/:contentbasename/
@@ -23,62 +23,21 @@ outputs:
     - HTML
     - RSS
     - JSON # 검색용
+  section: [HTML]
+  taxonomy: [HTML]
+  term: [HTML]
 
 params:
-  env: production
-  author: juyeon120
+  brand: kimseongmo.com
+  tagline: 공부한 것을 기록합니다.
   description: juyeon120의 기술 블로그
-  DateFormat: "2006-01-02"
-  defaultTheme: auto
-
-  ShowReadingTime: true
-  ShowToc: true
-  TocOpen: false
-  ShowBreadCrumbs: true
-  ShowCodeCopyButtons: true
-  ShowPostNavLinks: true
-  ShowShareButtons: false
-
-  homeInfoParams:
-    Title: juyeon120
-    Content: 공부한 것을 기록합니다.
-
-  socialIcons:
-    - name: github
-      url: https://github.com/juyeon120
-
-  fuseOpts:
-    isCaseSensitive: false
-    shouldSort: true
-    location: 0
-    distance: 1000
-    threshold: 0.4
-    minMatchCharLength: 0
-    keys: ["title", "permalink", "summary", "content"]
-
-menu:
-  main:
-    - identifier: posts
-      name: 글
-      url: /posts/
-      weight: 10
-    - identifier: tags
-      name: 태그
-      url: /tags/
-      weight: 20
-    - identifier: archives
-      name: 아카이브
-      url: /archives/
-      weight: 30
-    - identifier: search
-      name: 검색
-      url: /search/
-      weight: 40
+  author: juyeon120
+  repo: juyeon120/studying # 글쓰기 화면이 글을 저장하는 레포
 
 markup:
   goldmark:
     renderer:
-      unsafe: true # 글쓰기 화면이 캡션 있는 그림을 HTML(<figure>)로 저장한다. false면 그림이 사라진다
+      unsafe: true # 글 안의 HTML(<figure> 등)을 그대로 보여 준다
   highlight:
     noClasses: false
     codeFences: true

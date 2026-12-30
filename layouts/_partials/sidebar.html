@@ -1,0 +1,14 @@
+{{- $recent := first 12 (where site.RegularPages "Section" "posts").ByLastmod.Reverse -}}
+{{- with $recent }}
+<aside class="side" aria-labelledby="recent-h">
+  <section class="side-box">
+    <h2 id="recent-h">최근 변경</h2>
+    <ul>
+      {{- range . }}
+      <li><a href="{{ .RelPermalink }}">{{ .Title }}</a><time datetime="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}" data-short>{{ .Lastmod.Format "01-02" }}</time></li>
+      {{- end }}
+    </ul>
+    <a class="side-more" href="/posts/">모든 글 보기</a>
+  </section>
+</aside>
+{{- end }}

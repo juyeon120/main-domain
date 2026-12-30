@@ -1,0 +1,42 @@
+{{ define "main" }}
+{{- $isPost := eq .Section "posts" -}}
+{{- $heads := partial "headings.html" (dict "headings" .Fragments.Headings "prefix" "" "depth" 1) -}}
+{{- $content := .Content -}}
+{{- range $heads -}}
+  {{- $content = replace $content (printf `data-num="%s"></a>` .id) (printf `>%s</a>` .num) 1 -}}
+{{- end -}}
+<article>
+  <header class="doc-head">
+    <h1>{{ .Title }}</h1>
+    {{- if $isPost }}
+    <div class="acts">
+      <a class="owner" href="/admin/#/edit/{{ .File.LogicalName | urlquery }}" hidden>편집</a>
+      <a href="https://github.com/{{ site.Params.repo }}/commits/main/content/{{ .File.Path | replaceRE `\\` "/" }}">역사</a>
+    </div>
+    {{- end }}
+  </header>
+  {{- if $isPost }}
+  <p class="stamp">최근 수정 시각: <time datetime="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Lastmod.Format "2006-01-02 15:04:05" }}</time></p>
+  {{- partial "categories.html" . }}
+  {{- end }}
+  {{- if ge (len $heads) 2 }}
+  <details class="toc" id="toc" open>
+    <summary>목차</summary>
+    <ol>
+      {{- range $heads }}
+      <li style="--d:{{ sub .depth 1 }}"><a href="#{{ .id }}">{{ .num }}</a> {{ .title | safeHTML }}</li>
+      {{- end }}
+    </ol>
+  </details>
+  {{- end }}
+  <div class="article" data-fold>
+    {{ $content | safeHTML }}
+  </div>
+  {{- if $isPost }}
+  <nav class="nearby" aria-label="앞뒤 글">
+    {{- with .PrevInSection }}<a href="{{ .RelPermalink }}" rel="prev"><small>이전 글</small>{{ .Title }}</a>{{ end }}
+    {{- with .NextInSection }}<a class="next" href="{{ .RelPermalink }}" rel="next"><small>다음 글</small>{{ .Title }}</a>{{ end }}
+  </nav>
+  {{- end }}
+</article>
+{{ end }}

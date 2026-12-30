@@ -1,0 +1,14 @@
+{{ define "main" }}
+<article>
+  <header class="doc-head"><h1>분류:{{ .Title }}</h1></header>
+  <div class="cats"><span class="cats-label">상위 분류</span><ul><li><a href="/tags/">모든 분류</a></li></ul></div>
+  <div class="article">
+    <h2 class="plain">"{{ .Title }}" 분류에 속하는 글</h2>
+    <p>글 {{ len .Pages }}개가 있습니다.</p>
+    {{- range .Pages.ByDate.Reverse.GroupByDate "2006" }}
+    <h3 class="plain">{{ .Key }}년</h3>
+    {{ partial "rows.html" .Pages }}
+    {{- end }}
+  </div>
+</article>
+{{ end }}

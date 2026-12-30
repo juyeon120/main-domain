@@ -1,0 +1,21 @@
+{{- /* 제목에 나무위키처럼 1. / 1.1. 번호를 매긴다. 반환: slice of (dict id title num depth) */ -}}
+{{- $out := slice -}}
+{{- $n := 0 -}}
+{{- $prefix := .prefix -}}
+{{- $depth := .depth -}}
+{{- range .headings -}}
+  {{- if .ID -}}
+    {{- $n = add $n 1 -}}
+    {{- $num := printf "%s%d." $prefix $n -}}
+    {{- $out = $out | append (dict "id" .ID "title" .Title "num" $num "depth" $depth) -}}
+    {{- range partial "headings.html" (dict "headings" .Headings "prefix" $num "depth" (add $depth 1)) -}}
+      {{- $out = $out | append . -}}
+    {{- end -}}
+  {{- else -}}
+    {{- /* 건너뛴 단계(예: ## 다음에 바로 ####)는 번호 없이 아래로 내려간다 */ -}}
+    {{- $sub := partial "headings.html" (dict "headings" .Headings "prefix" $prefix "depth" $depth) -}}
+    {{- range $sub -}}{{- $out = $out | append . -}}{{- end -}}
+    {{- range $sub -}}{{- if eq .depth $depth -}}{{- $n = add $n 1 -}}{{- end -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

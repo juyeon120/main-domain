@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  {{- /* GitHub 토큰을 다루는 화면이라 이 사이트의 코드만 실행하고 GitHub로만 통신한다 */}}
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: blob: data:; connect-src 'self' https://api.github.com{{ if hugo.IsServer }} ws:{{ end }}; base-uri 'none'; form-action 'none'">
+  <title>글쓰기 - {{ site.Params.brand | default site.Title }}</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  {{- $theme := resources.Get "js/theme.js" | minify | fingerprint }}
+  {{- $css := slice (resources.Get "css/tokens.css") (resources.Get "css/article.css") (resources.Get "css/admin.css") | resources.Concat "css/admin.bundle.css" | minify | fingerprint }}
+  {{- $js := resources.Get "admin/app.js" | js.Build (dict "format" "esm" "minify" true "targetPath" "admin/app.bundle.js") | fingerprint }}
+  <script src="{{ $theme.RelPermalink }}" integrity="{{ $theme.Data.Integrity }}"></script>
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  <script type="module" src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+</head>
+<body>
+  <div id="app" data-repo="{{ site.Params.repo }}"><p class="boot">불러오는 중…</p></div>
+</body>
+</html>

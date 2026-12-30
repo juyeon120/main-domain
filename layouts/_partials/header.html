@@ -1,0 +1,21 @@
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+<a class="skip" href="#top">본문으로 건너뛰기</a>
+<header class="bar">
+  <nav class="bar-in" aria-label="주 메뉴">
+    <a class="brand" href="/">{{ site.Params.brand | default site.Title }}</a>
+    <a class="bar-link" href="/posts/">{{ partial "icon.html" "clock" }}<span>모든 글</span></a>
+    <a class="bar-link" href="/tags/">{{ partial "icon.html" "folder" }}<span>분류</span></a>
+    <a class="bar-link owner" href="/admin/#/new" hidden>{{ partial "icon.html" "pencil" }}<span>글쓰기</span></a>
+    <div class="bar-end">
+      <form class="search" action="/search/" role="search">
+        {{- if $posts }}
+        <button type="button" class="search-btn" data-random aria-label="아무 글이나 보기" title="아무 글이나 보기">{{ partial "icon.html" "shuffle" }}</button>
+        {{- end }}
+        <input name="q" type="search" placeholder="검색" aria-label="글 검색" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+        <button class="search-btn" aria-label="검색" title="검색">{{ partial "icon.html" "search" }}</button>
+        <ul class="suggest" id="suggest" role="listbox" aria-label="검색 제안" hidden></ul>
+      </form>
+      <button type="button" class="bar-link" data-theme-toggle aria-label="밝은 화면/어두운 화면 바꾸기" title="밝은 화면/어두운 화면 바꾸기">{{ partial "icon.html" "moon" }}</button>
+    </div>
+  </nav>
+</header>

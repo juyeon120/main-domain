@@ -1,3 +1,5 @@
 ---
-title: 글
+title: 모든 글
+aliases:
+  - /archives/
 ---

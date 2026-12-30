@@ -1,0 +1,13 @@
+{{ define "main" }}
+<article>
+  <header class="doc-head"><h1>모든 글</h1></header>
+  <div class="article">
+    {{- range .RegularPages.ByDate.Reverse.GroupByDate "2006" }}
+    <h2 class="plain">{{ .Key }}년</h2>
+    {{ partial "rows.html" .Pages }}
+    {{- else }}
+    <p>아직 글이 없습니다. <a class="owner" href="/admin/#/new" hidden>첫 글 쓰기</a></p>
+    {{- end }}
+  </div>
+</article>
+{{ end }}
