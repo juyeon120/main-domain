@@ -54,7 +54,6 @@
 
 .welcome { padding: 22px 20px; border: 2px solid var(--brand); text-align: center; }
 .welcome p { margin: 0; }
-.welcome-name { font-size: 25px; font-weight: 800; letter-spacing: -.02em; }
 .welcome-count { margin-top: 10px !important; color: var(--dim); font-size: 14px; }
 .entries, .rows, .terms { padding: 0 !important; list-style: none; }
 .entries li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; margin: 0; padding: 11px 0; border-bottom: 1px solid var(--soft); }
