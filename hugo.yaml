@@ -2,7 +2,7 @@ baseURL: https://kimseongmo.com/
 locale: ko-kr
 defaultContentLanguage: ko
 timeZone: Asia/Seoul # 날짜에 시간대가 없으면 한국 시간으로 본다
-title: 김성모닷컴
+title: yamo.com
 
 enableRobotsTXT: true
 enableGitInfo: true # "최근 수정 시각"을 커밋 시각으로 쓴다
@@ -29,7 +29,7 @@ outputs:
 
 params:
   tagline: 공부한 것을 기록합니다.
-  description: 공부한 것을 기록하는 김성모닷컴
+  description: 공부한 것을 기록하는 yamo.com
   author: juyeon120
   repo: juyeon120/studying # 글쓰기 화면이 글을 저장하는 레포
 
