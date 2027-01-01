@@ -28,7 +28,12 @@ outputs:
   term: [HTML]
 
 params:
-  tagline: 공부한 것을 기록합니다.
+  tagline: 공부한 것을 기록합니다. # music이 없을 때 대문 상자에 나오는 문구
+  music: # 대문 상자의 곡. 누르면 YouTube 공식 음원이 그 자리에서 재생된다
+    youtube: yMvyL_p-Vo4 # 영상 주소의 v= 뒤 값
+    title: 원래 난 이랬나
+    artist: C JAMM
+    album: 킁
   description: 공부한 것을 기록하는 yamo.com
   author: juyeon120
   repo: juyeon120/studying # 글쓰기 화면이 글을 저장하는 레포

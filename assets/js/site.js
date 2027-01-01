@@ -173,6 +173,16 @@ $$(".article .footnote-ref").forEach((a) => {
 addEventListener("keydown", (e) => e.key === "Escape" && closePop());
 document.addEventListener("click", (e) => { if (pop && !pop.contains(e.target) && !e.target.closest(".footnote-ref")) closePop(); });
 
+// ── 대문의 곡 ──
+// 누르기 전에는 YouTube에서 아무것도 불러오지 않는다
+$(".track")?.addEventListener("click", (e) => {
+  const b = e.currentTarget, f = document.createElement("iframe");
+  f.className = "track-player"; f.title = b.getAttribute("aria-label");
+  f.allow = "autoplay; encrypted-media"; f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.yt)}?autoplay=1&rel=0&playsinline=1`;
+  b.replaceWith(f);
+});
+
 // ── 코드 복사 ──
 $$(".article pre").forEach((pre) => {
   const box = document.createElement("div"); // 코드를 옆으로 밀어도 단추는 제자리에 있게 감싼다
