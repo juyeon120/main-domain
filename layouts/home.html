@@ -5,16 +5,14 @@
   <div class="welcome">
     {{- with site.Params.music }}
     <button class="track" type="button" data-yt="{{ .youtube }}" aria-label="{{ .title }} 재생">
-      <span class="track-cover">
-        <img src="https://i.ytimg.com/vi/{{ .youtube }}/maxresdefault.jpg" alt="{{ .album }} 앨범 커버" width="120" height="120">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19.500 15.500v17l14-8.500z"/></svg>
-      </span>
-      <span class="track-text"><b>{{ .title }}</b><small>{{ .artist }} · {{ .album }}</small></span>
+      <img src="https://i.ytimg.com/vi/{{ .youtube }}/maxresdefault.jpg" alt="{{ .album }} 앨범 커버" width="200" height="200">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19.500 15.500v17l14-8.500z"/></svg>
     </button>
-    {{- else }}
-    <p>{{ site.Params.tagline }}</p>
     {{- end }}
-    <p class="welcome-count">글 <b>{{ len $posts }}</b>개 · 분류 <b>{{ len site.Taxonomies.tags }}</b>개</p>
+    <div class="welcome-text">
+      <p class="welcome-title">{{ with site.Params.music }}{{ .title }}{{ else }}{{ site.Params.tagline }}{{ end }}</p>
+      <p class="welcome-count">글 <b>{{ len $posts }}</b>개 · 분류 <b>{{ len site.Taxonomies.tags }}</b>개</p>
+    </div>
   </div>
   <div class="article">
     <h2 class="plain">새로 쓴 글</h2>
