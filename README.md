@@ -1,6 +1,6 @@
-# studying
+# main-domain
 
-공부한 것을 기록하는 블로그. https://kimseongmo.com
+https://kimseongmo.com
 
 나무위키를 참고한 모양의 정적 사이트다. 글은 브라우저의 글쓰기 화면에서 쓰고, 발행하면 1분쯤 뒤 사이트에 나온다.
 
