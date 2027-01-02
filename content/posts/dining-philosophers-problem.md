@@ -76,7 +76,7 @@ summary: '철학자 다섯 명과 포크 다섯 개로 보는 교착 상태와 �
 
 ### 교착 상태의 조건
 
-아래 [네 가지가 다 맞아야](<https://en.wikipedia.org/wiki/Deadlock_(computer_science)>) 교착 상태가 생긴다. 그래서 **하나만 못 하게 막으면 된다**.
+아래 네 가지가 다 맞아야 교착 상태가 생긴다. 그래서 **하나만 못 하게 막으면 된다**.
 
 | 조건 | 식탁에서는 |
 | --- | --- |
@@ -129,13 +129,13 @@ summary: '철학자 다섯 명과 포크 다섯 개로 보는 교착 상태와 �
 
 ### 사례
 
-[PostgreSQL 문서](https://www.postgresql.org/docs/current/explicit-locking.html)는 **다들 같은 순서로 잠그는 게** 제일 좋은 방법이라고 한다. 1번 방법과 같다. 송금이라면 계좌 번호가 작은 쪽부터 잠그면 된다.
+PostgreSQL 문서는 **다들 같은 순서로 잠그는 게** 제일 좋은 방법이라고 한다. 1번 방법과 같다. 송금이라면 계좌 번호가 작은 쪽부터 잠그면 된다.
 
 그래도 교착 상태가 생기면 PostgreSQL이 알아서 찾아내고, 한쪽 작업을 취소해 버린다. 취소된 쪽은 다시 하면 된다.
 
-GPU 예시 같은 상황은 Kubernetes에서 [Kueue](https://kueue.sigs.k8s.io/docs/tasks/manage/setup_wait_for_pods_ready/)로 피할 수 있다. `waitForPodsReady`를 켜면 작업에 필요한 Pod가 다 떴는지 보고, 안 떴으면 그 작업을 통째로 빼서 다시 줄을 세운다.
+GPU 예시 같은 상황은 Kubernetes에서 Kueue로 피할 수 있다. `waitForPodsReady`를 켜면 작업에 필요한 Pod가 다 떴는지 보고, 안 떴으면 그 작업을 통째로 빼서 다시 줄을 세운다.
 
-이렇게 필요한 만큼 다 잡을 수 있을 때만 시작하게 하는 것을 **갱 스케줄링**이라고 한다. Kubernetes 자체에도 [1.37부터 베타로](https://kubernetes.io/docs/concepts/scheduling-eviction/gang-scheduling/) 들어 있는데, 기본으로는 꺼져 있다.
+이렇게 필요한 만큼 다 잡을 수 있을 때만 시작하게 하는 것을 **갱 스케줄링**이라고 한다. Kubernetes 자체에도 1.37부터 베타로 들어 있는데, 기본으로는 꺼져 있다.
 
 ## 결론
 
