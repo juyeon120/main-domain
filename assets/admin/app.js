@@ -160,7 +160,7 @@ async function edit({ key, path }) {
     if (!dirty) return;
     dirty = false;
     try {
-      if (!doc.path && !post.title.trim() && !post.body.trim() && !post.tags.length) await dropDraft(doc.key);
+      if (!doc.path && !post.title.trim() && !post.body.trim() && !post.summary.trim() && !post.tags.length) await dropDraft(doc.key);
       else await putDraft({ ...doc, at: Date.now() });
       if (!dirty) status.textContent = `이 브라우저에 저장됨 ${clock()}`;
     } catch { dirty = true; status.textContent = "저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요."; }
@@ -170,7 +170,11 @@ async function edit({ key, path }) {
   const title = h("textarea", { class: "title", rows: 1, placeholder: "제목", "aria-label": "제목", spellcheck: "false", oninput: () => { post.title = title.value.replace(/\n/g, " "); fit(); changed(); preview(); },
     onkeydown: (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (e.ctrlKey || e.metaKey) publish(); else ed.focus("start"); } } });
   title.value = post.title;
-  const fit = () => { title.style.height = "auto"; title.style.height = title.scrollHeight + "px"; };
+  // 글 목록에서 제목 아래에 나오는 한 줄
+  const summary = h("textarea", { class: "summary-in", name: "summary", rows: 1, maxLength: 160, placeholder: "요약 (비워 두면 글 목록에 본문 앞부분이 나옵니다)", "aria-label": "요약", oninput: () => { post.summary = summary.value.replace(/\n/g, " "); fit(); changed(); },
+    onkeydown: (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (e.ctrlKey || e.metaKey) publish(); else ed.focus("start"); } } });
+  summary.value = post.summary;
+  const fit = () => { for (const t of [title, summary]) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; } };
 
   const chips = h("span", { class: "chips" });
   const drawTags = () => chips.replaceChildren(...post.tags.map((t, i) => h("button", { type: "button", class: "chip", "aria-label": `분류 ${t} 빼기`, title: "빼기", onclick: () => { post.tags.splice(i, 1); drawTags(); changed(); tagIn.focus(); } }, t, h("span", { "aria-hidden": "true" }, "×"))));
@@ -222,7 +226,7 @@ async function edit({ key, path }) {
     tool("link", "링크", icon("link"), "Ctrl+K"), tool("image", "그림", icon("image")), tool("codeblock", "코드 블록", icon("code")), tool("table", "표", icon("table")), tool("footnote", "각주", h("span", { class: "fn" }, "[1]")));
 
   const mount = h("div", { class: "body" });
-  const write = h("div", { class: "write" }, h("div", { class: "page" }, title, h("div", { class: "tags" }, chips, tagIn, known), tools, mount, picker));
+  const write = h("div", { class: "write" }, h("div", { class: "page" }, title, summary, h("div", { class: "tags" }, chips, tagIn, known), tools, mount, picker));
   const work = h("main", { class: "work" }, write, side);
   app.replaceChildren(h("header", { class: "top" },
     h("a", { class: "ghost wide", href: "#/", "aria-label": "내 글로 돌아가기" }, icon("back"), h("span", {}, "내 글")), status,
@@ -266,8 +270,6 @@ async function edit({ key, path }) {
     const slug = h("input", { name: "slug", value: isNew ? doc.slug ?? slugify(post.title) : slugOf(doc.path), readOnly: !isNew, autocomplete: "off", spellcheck: "false", oninput: () => { doc.slug = slug.value; showUrl(); changed(); } });
     const url = h("span", { class: "hint" });
     const showUrl = () => { url.textContent = isNew ? `${SITE}/posts/${slugify(slug.value) || "…"}/ · 영어로 짧게 쓰면 깔끔합니다. 발행한 뒤에는 못 바꿉니다.` : "이미 정해진 주소라 바꿀 수 없습니다."; };
-    const summary = h("textarea", { name: "summary", rows: 2, maxLength: 160, placeholder: "비워 두면 본문 앞부분이 나옵니다", oninput: () => { post.summary = summary.value.replace(/\n/g, " "); changed(); } });
-    summary.value = post.summary;
     const now = () => kst().slice(0, 16);
     const when = h("input", { type: "datetime-local", name: "date", max: now(), value: wasDraft || !post.date ? now() : kst(parseDate(post.date)).slice(0, 16) });
     const start = when.value;
@@ -308,7 +310,7 @@ async function edit({ key, path }) {
     } },
       h("h2", {}, isNew ? "발행 준비" : "글 올리기"),
       h("fieldset", {}, h("legend", {}, "공개 여부"), radio("public", "공개", "누구나 사이트에서 볼 수 있습니다"), radio("draft", "초안", "사이트에는 안 나오지만, 공개 레포라 GitHub에서는 보입니다")),
-      h("label", {}, "주소", slug, url), h("label", {}, "요약", summary), h("label", {}, "날짜", when), err,
+      h("label", {}, "주소", slug, url), h("label", {}, "날짜", when), err,
       h("div", { class: "row-end" },
         doc.path && h("button", { type: "button", class: "btn left", onclick: async () => {
           if (!(await ask("수정한 내용을 버릴까요?", "마지막으로 올린 내용으로 되돌립니다. 버린 내용은 되살릴 수 없습니다.", "버리기"))) return;
