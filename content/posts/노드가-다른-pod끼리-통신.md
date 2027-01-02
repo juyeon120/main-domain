@@ -1,10 +1,10 @@
 ---
-title: 'Kubernetes CNI - Calico vs Cilium'
-date: '2027-01-02T19:33:41+09:00'
+title: 'Calico vs Cilium'
+date: '2027-01-02T19:35:04+09:00'
 draft: true
 tags:
   - 'Kubernetes'
-summary: '.'
+summary: 'Kubernetes CNI'
 ---
 
 ## 이 글을 쓰게 된 계기
