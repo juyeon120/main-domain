@@ -1,7 +1,7 @@
 ---
 title: 'Dining philosophers problem'
-date: '2027-01-02T17:47:45+09:00'
-draft: true
+date: '2027-01-02T17:49:29+09:00'
+draft: false
 tags:
   - 'OS'
 summary: '철학자 다섯 명과 포크 다섯 개로 보는 교착 상태와 기아'
