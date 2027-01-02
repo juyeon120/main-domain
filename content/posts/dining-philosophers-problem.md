@@ -1,6 +1,6 @@
 ---
 title: 'Dining philosophers problem'
-date: '2027-01-02T17:34:43+09:00'
+date: '2027-01-02T17:43:26+09:00'
 draft: true
 tags:
   - 'OS'
@@ -25,9 +25,9 @@ Five philosophers dine together at the same table. Each philosopher has their ow
 
 ## 그래서 이게 왜 중요한데?
 
-철학자 얘기 같지만 컴퓨터 얘기다. 철학자는 **프로그램**이고, 포크는 **한 번에 하나만 쓸 수 있는 것**이다.
+철학자는 **프로그램**이고, 포크는 **한 번에 하나만 쓸 수 있는 자원**을 의미한다.
 
-1965년에 다익스트라가 [시험 문제로 낸 것](https://en.wikipedia.org/wiki/Dining_philosophers_problem)인데, 처음에는 컴퓨터 여러 대가 테이프 장치를 서로 쓰겠다고 다투는 문제였다.
+1965년에 다익스트라가 [낸](https://en.wikipedia.org/wiki/Dining_philosophers_problem) 시험 문제.
 
 | 식탁 | 컴퓨터 |
 | --- | --- |
@@ -37,9 +37,9 @@ Five philosophers dine together at the same table. Each philosopher has their ow
 | 다 같이 굶음 | 교착 상태(deadlock) |
 | 한 명만 계속 굶음 | 기아(starvation) |
 
-잠금(lock)은 화장실 문을 잠그는 것과 같다. 한 명이 잠그면 나올 때까지 다음 사람은 밖에서 기다린다.
+잠금(lock)이 걸리면 끝날 때까지 다음 사람은 기다린다.
 
-### 가장 쉬운 방법
+### 이렇게 풀까?
 
 제일 먼저 떠오르는 방법은 이렇다.
 
@@ -49,16 +49,16 @@ Five philosophers dine together at the same table. Each philosopher has their ow
 
 그런데 다섯 명이 동시에 왼쪽을 집으면 남는 포크가 없다. 다들 오른쪽 포크를 기다리는데, 그걸 쥔 옆 사람도 똑같이 기다리고 있다. **아무도 안 내려놓으니 영원히 못 먹는다.** 이게 교착 상태다.
 
-항상 이러면 차라리 찾기 쉬울 텐데, 타이밍이 딱 겹칠 때만 멈추고 에러도 안 뜬다. 그래서 테스트할 때는 멀쩡하다가 실제 서비스에서 멈출 수 있다.
+항상 이러면 차라리 찾기 쉬울 텐데, 타이밍이 겹칠 때만 멈추고 오류도 발생하지 않는다. 그래서 테스트할 때는 멀쩡하다가 실제 서비스에서 멈출 수 있다.
 
-### 사례
+### 예시
 
 - **송금**: A는 B에게, B는 A에게 동시에 돈을 보낸다. 한쪽은 A 계좌를 잠그고 B 계좌를 기다리고, 다른 쪽은 B 계좌를 잠그고 A 계좌를 기다린다.
 - **GPU**: GPU가 4개 있는데, 4개씩 필요한 학습 작업 두 개가 2개씩 나눠 잡았다. 둘 다 나머지 2개를 기다리느라 시작을 못 한다.
 
 <br>
 
-## 이걸 어떻게 해결하고, 그 해결책이 푸는 문제가 정확히 뭔데?
+## 그렇다면 이걸 어떻게 해결하고, 그 해결책이 정확히 무엇을 푸는가?
 
 풀어야 할 건 이 세 가지다. 해결책마다 풀어 주는 게 다르다.
 
@@ -119,13 +119,13 @@ Five philosophers dine together at the same table. Each philosopher has their ow
 | 내려놓고 다시 | 생길 수 있다 | 헛수고가 많고 라이브락이 생길 수 있다 |
 | 달라고 하기 | 없다 | 서로 말을 해야 한다 |
 
-### 실제로는 뭘 쓰나
+### 사례
 
 [PostgreSQL 문서](https://www.postgresql.org/docs/current/explicit-locking.html)는 **다들 같은 순서로 잠그는 게** 제일 좋은 방법이라고 한다. 1번 방법과 같다. 송금이라면 계좌 번호가 작은 쪽부터 잠그면 된다.
 
 그래도 교착 상태가 생기면 PostgreSQL이 알아서 찾아내고, 한쪽 작업을 취소해 버린다. 취소된 쪽은 다시 하면 된다.
 
-GPU 작업은 Kubernetes에서 [Kueue](https://kueue.sigs.k8s.io/docs/tasks/manage/setup_wait_for_pods_ready/)로 막을 수 있다. `waitForPodsReady`를 켜면 작업에 필요한 Pod가 다 떴는지 보고, 안 떴으면 그 작업을 통째로 빼서 다시 줄을 세운다.
+GPU 작업은 Kubernetes에서 [Kueue](https://kueue.sigs.k8s.io/docs/tasks/manage/setup_wait_for_pods_ready/)로 막을 수 있다. `waitForPodsReady`를 켜면 작업에 필요한 Pod가 다 떴는지 보고, 안 떴으면 그 작업을 통째로 빼서 다시 줄을 세운다. 최신 Kubernetes는 이러한 갱 스케줄링을 기본 제공한다고도 들었던 것 같다.
 
 ## 결론
 
