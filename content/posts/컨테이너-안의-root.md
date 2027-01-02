@@ -17,7 +17,7 @@ summary: '.'
 
 ## 결정 선택지
 
-Kubernetes에는 Pod에 무엇까지 허용할지 정해 둔 [기준](https://kubernetes.io/docs/concepts/security/pod-security-standards/)이 있다. 그중 `baseline`과 `restricted`를 놓고 고민했다.
+Kubernetes에는 Pod에 무엇까지 허용할지 정해 둔 기준이 있다. 그중 `baseline`과 `restricted`를 놓고 고민했다.
 
 |  | baseline | restricted |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Kubernetes에는 Pod에 무엇까지 허용할지 정해 둔 [기준](https://ku
 
 평소에는 이 제한 때문에 컨테이너 안의 root가 서버를 건드리지 못한다.
 
-하지만 기본 설정에서는 컨테이너 안의 root와 서버의 root가 **같은 0번 사용자**다. 그래서 root로 돌던 컨테이너를 빠져나오면 서버에서도 root 권한을 갖게 된다고 [Kubernetes 문서](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/)에 나와 있다.
+하지만 기본 설정에서는 컨테이너 안의 root와 서버의 root가 **같은 0번 사용자**다. 그래서 root로 돌던 컨테이너를 빠져나오면 서버에서도 root 권한을 갖게 된다고 Kubernetes 문서에 나와 있다.
 
 서버의 root가 되면 그 서버에 떠 있는 다른 앱의 비밀 값과 데이터까지 볼 수 있다.
 
@@ -66,14 +66,14 @@ Kubernetes에는 Pod에 무엇까지 허용할지 정해 둔 [기준](https://ku
 
 runc는 컨테이너를 실제로 띄우는 프로그램이다. 여기서 버그가 나온 적이 있다.
 
-- **CVE-2019-5736**: 컨테이너 안에서 서버에 있는 runc 파일을 덮어쓸 수 있었다. [Unit 42의 분석](https://unit42.paloaltonetworks.com/breaking-docker-via-runc-explaining-cve-2019-5736/)에 따르면 컨테이너 안에서 root여야 가능한 공격이었다.
-- **CVE-2024-21626**: runc가 서버의 폴더를 연 채로 컨테이너를 시작해서, 그걸 통해 서버의 파일에 접근할 수 있었다. ([Red Hat 설명](https://access.redhat.com/security/vulnerabilities/RHSB-2024-001))
+- **CVE-2019-5736**: 컨테이너 안에서 서버에 있는 runc 파일을 덮어쓸 수 있었다. Unit 42의 분석에 따르면 컨테이너 안에서 root여야 가능한 공격이었다.
+- **CVE-2024-21626**: runc가 서버의 폴더를 연 채로 컨테이너를 시작해서, 그걸 통해 서버의 파일에 접근할 수 있었다.
 
 ### 3. 커널에 버그가 있을 때
 
 커널을 같이 쓰기 때문에 커널의 버그는 컨테이너에도 영향을 준다.
 
-2022년의 Dirty Pipe(CVE-2022-0847)는 읽기만 되는 파일을 덮어쓸 수 있는 버그였다. Datadog은 이 버그로 [컨테이너에서 서버의 runc를 덮어쓰는 것](https://securitylabs.datadoghq.com/articles/dirty-pipe-container-escape-poc/)을 보여 줬다.
+2022년의 Dirty Pipe(CVE-2022-0847)는 읽기만 되는 파일을 덮어쓸 수 있는 버그였다. Datadog은 이 버그로 컨테이너에서 서버의 runc를 덮어쓰는 것을 보여 줬다.
 
 이 버그는 root가 아닌 사용자도 쓸 수 있었다. root를 막는 것만으로는 부족하고 커널 업데이트도 해야 한다.
 
@@ -91,3 +91,11 @@ USER 10001
 ```
 
 `USER`에는 이름보다 숫자를 적는 게 좋다. 이름만 적으면 Kubernetes가 root인지 아닌지 확인하지 못해서 실행을 거부한다. -> 왜?
+
+## 출처
+
+- Kubernetes 문서, Pod Security Standards: https://kubernetes.io/docs/concepts/security/pod-security-standards/
+- Kubernetes 문서, User Namespaces: https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/
+- Unit 42, CVE-2019-5736 분석: https://unit42.paloaltonetworks.com/breaking-docker-via-runc-explaining-cve-2019-5736/
+- Red Hat, CVE-2024-21626: https://access.redhat.com/security/vulnerabilities/RHSB-2024-001
+- Datadog, Dirty Pipe: https://securitylabs.datadoghq.com/articles/dirty-pipe-container-escape-poc/
