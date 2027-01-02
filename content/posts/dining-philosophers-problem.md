@@ -1,6 +1,6 @@
 ---
 title: 'Dining philosophers problem'
-date: '2027-01-02T17:18:24+09:00'
+date: '2027-01-02T17:34:43+09:00'
 draft: true
 tags:
   - 'OS'
@@ -37,7 +37,7 @@ Five philosophers dine together at the same table. Each philosopher has their ow
 | 모두 굶음 | 교착 상태(deadlock) |
 | 한 명만 굶음 | 기아(starvation) |
 
-### 가장 쉬운 방법은 멈춘다
+### 가장 쉬운 방법
 
 모두가 이 순서대로 움직인다고 해 보자.
 
@@ -49,7 +49,7 @@ Five philosophers dine together at the same table. Each philosopher has their ow
 
 프로그램이라면 에러도 없이 조용히 멈춘다. 게다가 타이밍이 맞을 때만 생겨서, 테스트에서는 멀쩡하다가 운영에서 터질 수 있다.
 
-### 실제로는 이런 데서 나온다
+### 사례
 
 - **DB**: A가 B에게, B가 A에게 동시에 송금하면 두 트랜잭션이 서로 상대가 잠근 행을 기다린다.
 - **Kubernetes**: 학습 작업 두 개가 GPU를 반씩 잡으면 둘 다 나머지를 기다리며 시작을 못 한다.
