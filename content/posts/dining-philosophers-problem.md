@@ -9,13 +9,21 @@ summary: '철학자 다섯 명과 포크 다섯 개로 보는 교착 상태와 �
 
 ## 이게 무엇인가?
 
-<br>
+> Five philosophers dine together at the same table. Each philosopher has their own place at the table. There is a fork between each plate. The dish served is a kind of spaghetti which has to be eaten with two forks.
+>
+> Each philosopher can only alternately think and eat. Moreover, a philosopher can only eat their spaghetti when they have both a left and right fork. Thus two forks will only be available when their two nearest neighbors are thinking, not eating. After an individual philosopher finishes eating, they will put down both forks.
+>
+> The problem is how to design a regimen such that no philosopher will starve, assuming that no philosopher can know when others may want to eat or think?
+>
+> 출처: [Wikipedia](https://en.wikipedia.org/wiki/Dining_philosophers_problem)
 
-Five philosophers dine together at the same table. Each philosopher has their own place at the table. There is a fork between each plate. The dish served is a kind of spaghetti which has to be eaten with two forks. Each philosopher can only alternately think and eat. Moreover, a philosopher can only eat their spaghetti when they have both a left and right fork. Thus two forks will only be available when their two nearest neighbors are thinking, not eating. After an individual philosopher finishes eating, they will put down both forks. The problem is how to design a regimen such that no philosopher will starve, assuming that no philosopher can know when others may want to eat or think?
-
----
-
-**다섯 명의 철학자**가 하나의 원탁에 앉아 식사를 한다. 각각의 철학자들 사이에는 **포크가 하나씩** 있고, 앞에는 접시가 있다. 접시 안에 든 요리는 **양손에 포크를 하나씩 잡고 사용해 먹어야만 하는** [스파게티](https://namu.wiki/w/%EC%8A%A4%ED%8C%8C%EA%B2%8C%ED%8B%B0 "스파게티") 이다. 그리고 각각의 철학자는 다른 철학자에게 말을 할 수 없으며, 번갈아가며 각자 식사하거나 생각하는 것만 가능하다. **따라서 식사를 하기 위해서는 왼쪽과 오른쪽의 인접한 철학자가 모두 식사를 하지 않고 생각하는 중이어야 한다.** **또한 식사를 마치고 나면, 왼손과 오른손에 든 포크를 다른 철학자가 쓸 수 있도록 내려놓아야 한다.** 마지막으로, 각 철학자는 서로가 배가 고픈지 단지 생각하는 중인지 알 수 없다고 가정한다. 이 때, 어떤 철학자도 굶지 않고 식사할 수 있도록 하는 방법은 무엇인가? -출처 나무위키-
+> **다섯 명의 철학자**가 하나의 원탁에 앉아 식사를 한다. 각각의 철학자들 사이에는 **포크가 하나씩** 있고, 앞에는 접시가 있다. 접시 안에 든 요리는 **양손에 포크를 하나씩 잡고 사용해 먹어야만 하는** [스파게티](https://namu.wiki/w/%EC%8A%A4%ED%8C%8C%EA%B2%8C%ED%8B%B0 "스파게티")이다.
+>
+> 그리고 각각의 철학자는 다른 철학자에게 말을 할 수 없으며, 번갈아가며 각자 식사하거나 생각하는 것만 가능하다. **따라서 식사를 하기 위해서는 왼쪽과 오른쪽의 인접한 철학자가 모두 식사를 하지 않고 생각하는 중이어야 한다.** **또한 식사를 마치고 나면, 왼손과 오른손에 든 포크를 다른 철학자가 쓸 수 있도록 내려놓아야 한다.**
+>
+> 마지막으로, 각 철학자는 서로가 배가 고픈지 단지 생각하는 중인지 알 수 없다고 가정한다. 이때, 어떤 철학자도 굶지 않고 식사할 수 있도록 하는 방법은 무엇인가?
+>
+> 출처: 나무위키
 
 <br>
 
@@ -27,17 +35,17 @@ Five philosophers dine together at the same table. Each philosopher has their ow
 
 철학자는 **프로그램**이고, 포크는 **한 번에 하나만 쓸 수 있는 자원**을 의미한다.
 
-1965년에 다익스트라가 [낸](https://en.wikipedia.org/wiki/Dining_philosophers_problem) 시험 문제.
+1965년에 [다익스트라가 낸 시험 문제](https://en.wikipedia.org/wiki/Dining_philosophers_problem)다.
 
 | 식탁 | 컴퓨터 |
 | --- | --- |
 | 철학자 | 동시에 돌아가는 프로그램 (스레드, 프로세스) |
-| 포크 | 한 번에 하나만 쓸 수 있는 것 (잠금, DB의 행, GPU) |
-| 식사 | 필요한 걸 다 잡고 일하기 |
+| 포크 | 한 번에 하나만 쓸 수 있는 자원 (잠금, DB의 행, GPU) |
+| 식사 | 필요한 자원을 다 잡고 일하기 |
 | 다 같이 굶음 | 교착 상태(deadlock) |
 | 한 명만 계속 굶음 | 기아(starvation) |
 
-잠금(lock)이 걸리면 끝날 때까지 다음 사람은 기다린다.
+잠금(lock)이 걸리면 풀릴 때까지 다음 프로그램은 기다린다.
 
 ### 이렇게 풀까?
 
@@ -113,7 +121,7 @@ Five philosophers dine together at the same table. Each philosopher has their ow
 
 | 방법 | 계속 굶는 사람 | 아쉬운 점 |
 | --- | --- | --- |
-| 작은 번호부터 | 먼저 온 순서대로 주면 없다 | 뭘 쓸지 미리 알아야 한다 |
+| 작은 번호부터 | 먼저 온 순서대로 주면 없다 | 어떤 자원을 쓸지 미리 알아야 한다 |
 | 네 명까지만 | 먼저 온 순서대로 주면 없다 | 몇 명 앉았는지 세야 한다 |
 | 둘 다 비었을 때만 | 생길 수 있다 | 포크 상태를 한곳에서 봐야 한다 |
 | 내려놓고 다시 | 생길 수 있다 | 헛수고가 많고 라이브락이 생길 수 있다 |
@@ -125,7 +133,9 @@ Five philosophers dine together at the same table. Each philosopher has their ow
 
 그래도 교착 상태가 생기면 PostgreSQL이 알아서 찾아내고, 한쪽 작업을 취소해 버린다. 취소된 쪽은 다시 하면 된다.
 
-GPU 작업은 Kubernetes에서 [Kueue](https://kueue.sigs.k8s.io/docs/tasks/manage/setup_wait_for_pods_ready/)로 막을 수 있다. `waitForPodsReady`를 켜면 작업에 필요한 Pod가 다 떴는지 보고, 안 떴으면 그 작업을 통째로 빼서 다시 줄을 세운다. 최신 Kubernetes는 이러한 갱 스케줄링을 기본 제공한다고도 들었던 것 같다.
+GPU 예시 같은 상황은 Kubernetes에서 [Kueue](https://kueue.sigs.k8s.io/docs/tasks/manage/setup_wait_for_pods_ready/)로 피할 수 있다. `waitForPodsReady`를 켜면 작업에 필요한 Pod가 다 떴는지 보고, 안 떴으면 그 작업을 통째로 빼서 다시 줄을 세운다.
+
+이렇게 필요한 만큼 다 잡을 수 있을 때만 시작하게 하는 것을 **갱 스케줄링**이라고 한다. Kubernetes 자체에도 [1.37부터 베타로](https://kubernetes.io/docs/concepts/scheduling-eviction/gang-scheduling/) 들어 있는데, 기본으로는 꺼져 있다.
 
 ## 결론
 
