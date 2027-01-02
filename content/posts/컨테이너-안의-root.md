@@ -110,11 +110,3 @@ USER 10001
 리눅스는 이름이 아니라 번호로 root를 구분한다. 0번이면 이름이 무엇이든 root다. `app`이 몇 번인지는 이미지 안의 `/etc/passwd` 파일에 적혀 있는데, Kubernetes는 컨테이너를 시작하기 전에 이 파일을 열어 보지 않는다.
 
 그래서 `USER app`이라고만 적으면 `app`이 0번인지 아닌지 알 수 없다. `USER 10001`이라고 적으면 0번이 아닌 것을 바로 알 수 있다.
-
-## 출처
-
-- Kubernetes 문서, Pod Security Standards: https://kubernetes.io/docs/concepts/security/pod-security-standards/
-- Kubernetes 문서, User Namespaces: https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/
-- Unit 42, CVE-2019-5736 분석: https://unit42.paloaltonetworks.com/breaking-docker-via-runc-explaining-cve-2019-5736/
-- Red Hat, CVE-2024-21626: https://access.redhat.com/security/vulnerabilities/RHSB-2024-001
-- Datadog, Dirty Pipe: https://securitylabs.datadoghq.com/articles/dirty-pipe-container-escape-poc/
