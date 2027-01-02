@@ -1,7 +1,7 @@
 ---
 title: 'Calico vs Cilium'
-date: '2027-01-02T19:44:16+09:00'
-draft: true
+date: '2027-01-02T20:00:21+09:00'
+draft: false
 tags:
   - 'Kubernetes'
 summary: 'Kubernetes CNI'
